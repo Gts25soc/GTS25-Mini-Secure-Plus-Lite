@@ -25,6 +25,7 @@ module gts25_p1_min_top #(
         .reg_wdata_i,
         .reg_rdata_o,
         .reg_ready_o,
+        .protocol_error_i (1'b0),
         .alert_o
     );
 
