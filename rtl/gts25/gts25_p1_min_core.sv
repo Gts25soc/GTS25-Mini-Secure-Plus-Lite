@@ -55,6 +55,11 @@ module gts25_p1_min_core #(
     logic [31:0] guard_policy_base;
     logic [31:0] guard_policy_limit;
     logic        guard_policy_update_rejected;
+    logic        guard_policy_enable_q;
+    logic        guard_policy_read_enable_q;
+    logic        guard_policy_write_enable_q;
+    logic [31:0] guard_policy_base_q;
+    logic [31:0] guard_policy_limit_q;
 
     logic        guard_req_valid;
     logic        guard_req_commit;
@@ -119,11 +124,11 @@ module gts25_p1_min_core #(
         .policy_base_i           (guard_policy_base),
         .policy_limit_excl_i     (guard_policy_limit),
         .policy_update_rejected_o(guard_policy_update_rejected),
-        .policy_enable_o         (),
-        .policy_read_enable_o    (),
-        .policy_write_enable_o   (),
-        .policy_base_o           (),
-        .policy_limit_excl_o     (),
+        .policy_enable_o         (guard_policy_enable_q),
+        .policy_read_enable_o    (guard_policy_read_enable_q),
+        .policy_write_enable_o   (guard_policy_write_enable_q),
+        .policy_base_o           (guard_policy_base_q),
+        .policy_limit_excl_o     (guard_policy_limit_q),
         .req_valid_i             (guard_req_valid),
         .req_commit_i            (guard_req_commit),
         .req_write_i             (request_write_q),
@@ -154,9 +159,15 @@ module gts25_p1_min_core #(
             A_VERSION:           reg_rdata_o = 32'h0001_0000;
             A_BUILD_ID:          reg_rdata_o = BUILD_ID;
             A_CONTROL:           reg_rdata_o = {30'd0, policy_update_window_q, global_enable_q};
-            A_POLICY_BASE:       reg_rdata_o = policy_base_shadow_q;
-            A_POLICY_LIMIT_EXCL: reg_rdata_o = policy_limit_shadow_q;
-            A_POLICY_PERMS:      reg_rdata_o = {29'd0, policy_perms_shadow_q};
+            // Read back the policy actually committed inside the guard, not
+            // merely the programming shadow. This makes rejected updates
+            // externally observable without extra status registers.
+            A_POLICY_BASE:       reg_rdata_o = guard_policy_base_q;
+            A_POLICY_LIMIT_EXCL: reg_rdata_o = guard_policy_limit_q;
+            A_POLICY_PERMS:      reg_rdata_o = {29'd0,
+                                                guard_policy_write_enable_q,
+                                                guard_policy_read_enable_q,
+                                                guard_policy_enable_q};
             A_REQUEST_ADDR:      reg_rdata_o = request_addr_q;
             A_REQUEST_CONTROL:   reg_rdata_o = {31'd0, request_write_q};
             A_RESULT_STATUS:     reg_rdata_o = {24'd0, result_reason_q, 1'b0, result_denied_q, result_allowed_q, result_valid_q};
