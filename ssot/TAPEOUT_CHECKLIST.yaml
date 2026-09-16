@@ -1,0 +1,63 @@
+schema_version: "1.0"
+document_id: TAPEOUT_CHECKLIST
+status: ACTIVE
+current_exit_gate: G6_TAPEOUT_ACCEPTED
+
+checklist:
+  architecture:
+    - freeze_P1_MIN_top
+    - remove_all_stub_proxy_logic_from_tapeout_top
+    - freeze_IO_and_clock_reset_strategy
+    - freeze_test_and_debug_interface
+    - complete_IP_and_license_ledger
+  rtl_verification:
+    - lint
+    - unit_tests
+    - randomized_negative_tests
+    - assertions_or_formal_where_useful
+    - reset_error_lifecycle
+    - deterministic_known_answer_test
+    - no_unresolved_critical_bug
+  synthesis:
+    - route_independent_synthesis
+    - selected_PDK_synthesis
+    - gate_count_recorded
+    - area_recorded
+    - timing_constraints_reviewed
+    - no_unintended_latches
+  physical_design:
+    - floorplan
+    - power_plan
+    - placement
+    - CTS
+    - routing
+    - timing_closure
+    - DRC
+    - LVS
+    - antenna
+    - density_and_fill_if_required
+    - final_streamout
+  release:
+    - GDS_or_OASIS_hash
+    - netlist_hash
+    - constraints_hash
+    - signoff_report_manifest
+    - IP_rights_manifest
+    - provider_submission_form
+    - human_tapeout_approval
+    - provider_acceptance_reference
+
+stop_conditions:
+  - unresolved_IP_ownership_or_publication_conflict
+  - selected_PDK_use_not_legally_authorized
+  - critical_verification_failure
+  - DRC_or_LVS_not_clean_without_provider_waiver
+  - payment_or_sponsorship_not_confirmed_before_due_date
+  - hidden_stub_or_proxy_in_tapeout_top
+
+post_tapeout_deferred:
+  - fabrication_tracking
+  - packaging
+  - silicon_bringup
+  - camera_integration
+  - STQC
