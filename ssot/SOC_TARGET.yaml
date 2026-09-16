@@ -1,0 +1,26 @@
+schema_version: "1.1"
+document_id: SOC_TARGET
+status: TARGET
+product: GTS25-Mini-Secure-Plus-Lite
+architecture:
+  cpu:
+    candidate: NONE_FOR_P1_MIN
+    role: "No application CPU in first Lite tapeout"
+    current_status: EXCLUDED_FROM_P1_MIN
+  ai:
+    target: "No large NPU in P1-MIN; only bounded policy/evidence logic for first proof ASIC"
+    exact_architecture: DEFERRED
+  security:
+    target: "Policy enforcement, event evidence, sticky fault/status, deterministic self-test and low-pin-count control"
+  media:
+    target: "No ISP/video pipeline in P1-MIN"
+    exact_codec_ip: NOT_APPLICABLE_FOR_CURRENT_TAPEOUT
+process:
+  first_tapeout_policy: NODE_FLEXIBLE
+  candidate_mature_nodes: [IHP_130, SKY130, GF180, SCL_180]
+  future_full_soc_reference_nm: 28
+  freeze_rule: "Select first Lite process only after PDK access, area fit, MPW economics, IP terms and signoff path are confirmed."
+reference_full_soc:
+  repository: Gts25soc/GTS25-Mini-Secure-Plus
+  note: "Full T41-class camera SoC development remains separate and is not implemented in this Lite repository."
+do_not_claim: [full_camera_soc, tapeout_ready, production_ready, linux_booted, fpga_validated, silicon_proven]
