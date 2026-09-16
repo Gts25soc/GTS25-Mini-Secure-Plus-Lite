@@ -1,0 +1,6 @@
+schema_version: "1.0"
+document_id: VENDOR_TRACKER
+status: PLANNED
+vendors: []
+required_fields: [vendor_id, legal_name, category, component_or_service, country, contact_source, nda_status, quotation_status, lead_time, lifecycle_status, security_visibility, licence_terms, evidence_refs]
+selection_rule: "No vendor is approved solely from marketing claims; technical, commercial, lifecycle, compliance and rights evidence must be recorded."
