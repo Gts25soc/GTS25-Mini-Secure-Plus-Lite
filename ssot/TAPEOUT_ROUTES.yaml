@@ -1,0 +1,96 @@
+schema_version: "1.0"
+document_id: TAPEOUT_ROUTES
+status: CURRENT_WEB_VALIDATED_WITH_RFQ_GAPS
+as_of_date: "2026-09-16"
+objective: "Choose a route to accepted GTS25-P1 tapeout; post-tapeout silicon, camera and STQC are outside current exit."
+
+routes:
+  - id: R1_CHIPIN_DLI_SPONSORED
+    track: ZERO_COMPANY_CASH
+    priority: 1
+    node: "SCL 180nm or overseas foundry depending approved ChipIN/DLI route"
+    company_cash_target: 0
+    ip_visibility: "Potentially private; exact provider/program terms must be reviewed"
+    status: APPLY_NOW
+    facts:
+      - "ChipIN provides centralized EDA access and MPW support to startups/MSMEs/academia."
+      - "DLI design infrastructure includes MPW prototyping support for approved applicants."
+      - "DLI fiscal support can be reimbursement-based, so reimbursement alone is not literal zero company cash."
+      - "SCL MPW Shuttle VIII final GDS deadline has already passed; next applicable shuttle or overseas route is required."
+    zero_cash_gate:
+      - written_eligibility_or_partner_commitment
+      - EDA_and_PDK_access_covered
+      - MPW_fabrication_payment_covered_before_due
+      - acceptable_foreground_IP_terms
+      - tapeout_schedule_confirmed
+    source_urls:
+      - "https://c2s.gov.in/MPW_Services.jsp"
+      - "https://www.chips-dli.gov.in/DLI/EDANew"
+      - "https://www.chips-dli.gov.in/DLI/Faq"
+      - "https://c2s.gov.in/MPW-VIII_through_ChipIN.jsp"
+
+  - id: R2_IHP_PRIVATE_LOW_COST
+    track: LEAST_COST_PRIVATE_IP
+    priority: 2
+    node: "IHP 130nm family"
+    status: RFQ_NOW
+    ip_visibility: PRIVATE_ALLOWED_WITH_PRICE_PREMIUM
+    facts:
+      - "IHP states private-IP customers may join its low-cost MPW program at 20% off standard MPW price."
+      - "IHP standard 2026 SG13C price is 4500 EUR/mm2; selected scheduled runs can have a 0.8 mm2 minimum, but exact process/run eligibility must be confirmed."
+      - "IHP open-source CMOS5L run is scheduled for tape-in 2026-11-09 with registration deadline 2026-10-26; special open-source pricing is not applicable to a private GTS25 design unless publication is approved."
+    estimated_private_price_formula: "RFQ required; indicative only: standard process area price less stated 20% private-IP discount where applicable, subject to run/minimum-area terms"
+    source_urls:
+      - "https://dk.ihp-microelectronics.com/OpenSourceRequest.php"
+      - "https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/schedule-price-list"
+
+  - id: R3_CHIPFOUNDRY_CHIPIGNITE
+    track: COMMERCIAL_PRIVATE_FALLBACK
+    priority: 3
+    node: "SkyWater SKY130 platform"
+    status: AVAILABLE
+    public_price_usd: 14950
+    user_area_max_mm2: 15
+    private_ip: true
+    open_source_required: false
+    current_relevant_shuttle:
+      id: CI2612
+      projected_commit: "2026-10-08"
+      projected_tapeout: "2026-12-07"
+    source_urls:
+      - "https://chipfoundry.io/chipignite"
+      - "https://chipfoundry.io/faqs"
+      - "https://platform.chipfoundry.io/status/ci2612"
+
+  - id: R4_TINY_TAPEOUT_IHP26B
+    track: LOWEST_PUBLIC_COST_ONLY_IF_IP_RELEASE_APPROVED
+    priority: 4
+    node: "IHP SG13G2 130nm open PDK"
+    status: BLOCKED_BY_CURRENT_IP_POLICY
+    submission_close_date: "2026-09-21"
+    reason_blocked: "Tiny Tapeout terms require the design and design documentation to be publicly released under Apache-2.0-compatible terms. Current founder decision keeps TSCI-specific RTL private unless publication is explicitly approved."
+    use_only_if:
+      - founder_explicitly_approves_public_release_of_the_submitted_P1_derivative
+      - legal_IP_review_passes
+      - design_fits_tile_and_IO_limits
+    cost_note: "Current public calculator examples show 70 EUR per digital tile plus optional/required order items; exact selected-shuttle quote governs."
+    source_urls:
+      - "https://tinytapeout.com/terms/"
+      - "https://tinytapeout.com/chips/"
+      - "https://app.tinytapeout.com/calculator"
+
+  - id: R5_EUROPRACTICE_GF28
+    track: COMMERCIAL_28NM
+    priority: 5
+    node: "GlobalFoundries 28nm SLPe"
+    status: DO_NOT_USE_FOR_FIRST_PROOF_UNLESS_SPONSORED
+    public_standard_price_eur_per_mm2: 12430
+    reason: "The first objective is proof tapeout, not production PPA; mature/open-node routes retire the immediate design-to-fab risk at much lower cost."
+    source_url: "https://europractice-ic.com/schedules-prices-2026/"
+
+route_selection_rule:
+  - "Do not publish proprietary P1 RTL merely to save MPW fees without explicit founder approval."
+  - "Run R1 and R2 in parallel immediately."
+  - "Keep R3 as the schedule-controlled private fallback."
+  - "Use R4 only for a deliberately open derivative, never silently for the proprietary P1 baseline."
+  - "Use 28nm only if a sponsor materially covers the cost or later production requirements justify it."
