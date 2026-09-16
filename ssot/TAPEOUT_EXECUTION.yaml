@@ -1,0 +1,104 @@
+schema_version: "1.0"
+document_id: TAPEOUT_EXECUTION
+status: ACTIVE
+as_of_date: "2026-09-16"
+current_stage: STAGE_2_TAPEOUT_ROUTE_AND_AREA_FIT
+objective: "Reach an accepted GTS25-P1 tapeout with the smallest practical proprietary digital design and the least possible company cash."
+
+immediate_actions:
+  - id: T2-001
+    action: "Freeze current exit at accepted tapeout"
+    status: DONE
+  - id: T2-002
+    action: "Inventory reusable non-stub GTS25 RTL suitable for a small digital proof ASIC"
+    status: ACTIVE
+    candidate_files:
+      - rtl/gts25/gts25_axi_burst_check.sv
+      - rtl/gts25/gts25_axi_burst_guard.sv
+      - rtl/gts25/gts25_axi_guard_router.sv
+      - rtl/gts25/gts25_axi_guard_isolated_router.sv
+      - rtl/gts25/gts25_nvdla_axi_normalizer.sv
+      - rtl/gts25/poc/gts25_poc_axi_write_error_monitor.sv
+    excluded_by_default:
+      - "*_stub.sv unless converted to real implementation with verification evidence"
+      - gts25_soc_top.sv
+      - CVA6
+      - NVDLA_full_core
+  - id: T2-003
+    action: "Define P1-MIN top as a pure-digital, self-testable security/policy/evidence block"
+    status: NEXT
+    constraints:
+      - no_DDR
+      - no_MIPI
+      - no_video_codec
+      - no_large_NPU
+      - no_Linux_CPU
+      - no_external_memory_required
+      - simple_serial_or_small_parallel_IO
+  - id: T2-004
+    action: "Build route-independent synthesizable P1-MIN RTL and deterministic testbench"
+    status: PENDING
+  - id: T2-005
+    action: "Run open-PDK area-fit experiments for IHP/SKY130/GF180-compatible flows"
+    status: PENDING
+  - id: T2-006
+    action: "Request written zero-cash eligibility/coverage from ChipIN/DLI/partner routes"
+    status: PENDING_HUMAN_SUBMISSION
+  - id: T2-007
+    action: "Request IHP private-IP MPW quote for minimum practical die area"
+    status: PENDING_HUMAN_SUBMISSION
+  - id: T2-008
+    action: "Keep chipIgnite CI2612 quote as private schedule fallback"
+    status: PENDING_HUMAN_SUBMISSION
+  - id: T2-009
+    action: "Select route only after area, IP-visibility, payment timing and tapeout date are known"
+    status: PENDING
+  - id: T2-010
+    action: "Complete route-specific physical design, signoff and final tapeout release"
+    status: PENDING
+
+p1_min_required_functionality:
+  - authenticated_or_policy_checked_command_admission
+  - programmable_policy_registers
+  - security_event_or_fault_capture
+  - monotonic_or_sequence_event_counter
+  - sticky_error_status
+  - interrupt_or_alert_output
+  - known_answer_self_test_mode
+  - version_build_identifier
+
+p1_min_optional_if_area_allows:
+  - small_SHA_or_AES_block_with_clear_licence
+  - tiny_RV32_control_core
+  - small_DFFRAM_or_provider_supported_SRAM
+  - additional_AXI_guard_features
+
+acceptance_tests_before_PD:
+  - lint_clean_or_waivers_documented
+  - all_unit_tests_pass
+  - randomized_negative_tests_pass
+  - reset_and_error_lifecycle_tests_pass
+  - synthesis_has_no_unintended_latches
+  - no_stub_or_proxy_logic_in_tapeout_top
+  - no_secret_keys_in_design_or_repo
+  - open_source_and_proprietary_licence_ledger_complete
+
+route_decision_inputs:
+  - synthesized_gate_count
+  - estimated_area_by_candidate_PDK
+  - required_IO_count
+  - required_clock_rate
+  - public_vs_private_IP_requirement
+  - minimum_order_area
+  - tapeout_deadline
+  - payment_timing
+  - DRC_LVS_signoff_requirements
+
+current_exclusions:
+  - camera_host_selection
+  - image_sensor_selection
+  - camera_PCB
+  - camera_firmware
+  - STQC_submission
+  - packaging
+  - post_silicon_bringup
