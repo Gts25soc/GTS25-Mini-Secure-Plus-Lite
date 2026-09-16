@@ -28,10 +28,23 @@ jobs:
           chmod +x sim/scripts/run_verilator_p1_min_serial_selfcheck.sh
           scripts/run_b01_baseline.sh "$GITHUB_WORKSPACE/evidence/B01_BASELINE_CI"
 
-      - name: Upload baseline evidence
+      - name: Publish baseline summary
         if: always()
+        run: |
+          echo '## GTS25-P1-MIN B01 baseline' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f evidence/B01_BASELINE_CI/result.txt ]; then
+            cat evidence/B01_BASELINE_CI/result.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'B01 result file was not produced.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Artifact upload is convenience-only; GitHub storage quota is not an RTL/verification gate.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload baseline evidence (optional)
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: b01-baseline-evidence
           path: evidence/B01_BASELINE_CI/
-          if-no-files-found: error
+          if-no-files-found: warn
