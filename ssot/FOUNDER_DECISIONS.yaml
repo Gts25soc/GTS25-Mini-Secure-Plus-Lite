@@ -1,0 +1,116 @@
+schema_version: "1.1"
+document_id: FOUNDER_DECISIONS
+status: KNOWN
+last_updated_utc: "2026-09-16T08:30:00Z"
+decision_authority: Founder
+founder_confirmation:
+  accepted_recommendations: "FD-001 through FD-022, with FD-023 superseding the immediate exit scope in FD-001"
+  decision_date: "2026-09-16"
+  confirmation_status: FROZEN
+
+decisions:
+  - id: FD-001
+    topic: original_track_1_final_goal
+    decision: "GTS25-P1 custom proof ASIC plus hybrid camera plus STQC preparation"
+    status: SUPERSEDED_FOR_CURRENT_EXIT
+    superseded_by: FD-023
+    note: "Camera and STQC remain later program stages, but are not required to close the current zero-cost/least-cost tapeout tracks."
+  - id: FD-002
+    topic: first_custom_asic_name
+    decision: GTS25-P1
+    status: KNOWN
+  - id: FD-003
+    topic: p1_owned_function
+    decision: "Neuro-Sentinel plus SEPE policy/evidence slice"
+    status: KNOWN
+  - id: FD-004
+    topic: p1_cpu
+    decision: "No application CPU by default; deterministic control logic and mailbox; tiny RV32 only if later justified"
+    status: KNOWN
+  - id: FD-005
+    topic: canonical_full_soc_cpu
+    decision: "Continue CVA6 as Rev-A Linux-capable CPU candidate"
+    status: KNOWN
+  - id: FD-006
+    topic: p1_process_policy
+    decision: "Node-flexible; use a sponsored route that provides usable silicon and acceptable commercial/IP rights"
+    status: KNOWN
+  - id: FD-007
+    topic: future_production_node
+    decision: "28nm baseline; compare 22nm and 12nm only after PPA and hard-IP analysis"
+    status: TARGET
+  - id: FD-008
+    topic: first_camera_architecture
+    decision: "Commercial media host plus GTS25-P1 companion ASIC"
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-009
+    topic: camera_host_hardware
+    decision: "Use an existing TSCI/partner 5MP board only if BSP/source/security visibility is sufficient; otherwise select a new documented host platform"
+    exact_host_model: UNKNOWN
+    exact_host_soc: UNKNOWN
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-010
+    topic: first_sensor
+    decision: "Keep sensor TBD until host/BSP compatibility, image quality, availability and security-series impact are verified"
+    exact_sensor: UNKNOWN
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-011
+    topic: first_stqc_camera_model
+    decision: TSIC-001-R1
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-012
+    topic: first_connectivity
+    decision: "Wired Ethernet with optional PoE; no Wi-Fi in Rev-A baseline"
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-013
+    topic: cloud_requirement
+    decision: "Camera must operate locally without mandatory cloud; remote services are optional controlled additions"
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-014
+    topic: first_camera_ai
+    decision: "Person/vehicle analytics plus local face detection/recognition only after model, dataset and licence rights are cleared"
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-015
+    topic: ai_compute_location
+    decision: "Heavy AI on host NPU; P1 authorizes and evidences selected security-sensitive operations"
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-016
+    topic: video_codec
+    decision: "Use properly licensed host H.264/H.265 implementation; do not implement production codec in P1"
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: FD-017
+    topic: p1_ip_ownership
+    decision: "TSCI owns new GTS25 foreground IP unless an explicitly approved funding agreement requires otherwise"
+    status: KNOWN
+  - id: FD-018
+    topic: open_source_publication
+    decision: "TSCI-specific RTL is private by default; comply with upstream licences; founder approval required before accepting any new public RTL obligation"
+    status: KNOWN
+  - id: FD-019
+    topic: zero_cash_definition
+    decision: "Call a path zero-cash only when every liability is covered before it falls due; reimbursement alone does not qualify"
+    status: KNOWN
+  - id: FD-020
+    topic: ai_autonomy
+    decision: "AI may perform reversible engineering work; human approval is mandatory for money, legal commitments, restricted PDK terms, tapeout, production keys, STQC declarations and public claims"
+    status: KNOWN
+  - id: FD-021
+    topic: git_governance
+    decision: "PR-only SSOT changes with validation checks; no force-push or bypass on protected production branches when repository controls permit"
+    status: KNOWN
+  - id: FD-022
+    topic: production_secrets
+    decision: "Never store real keys, passwords, PDK secrets or production credentials in YAML or source control; store only approved references, IDs and hashes"
+    status: KNOWN
+  - id: FD-023
+    topic: immediate_track_exit
+    decision: "For both Track 1 (zero-company-cash) and Track 2 (least-cost), the immediate target is tapeout only. The current track closes when GTS25-P1 final design data is accepted by the selected foundry/MPW route for fabrication. Packaging, silicon return, camera integration and STQC are later phases."
+    status: KNOWN
+    effective_date: "2026-09-16"
+
+change_policy:
+  frozen: true
+  any_change_requires:
+    - founder_approval
+    - change_record_in_CHANGE_CONTROL
+    - impacted_ssot_files_updated
