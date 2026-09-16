@@ -1,0 +1,23 @@
+schema_version: "1.0"
+document_id: AGENT_REGISTRY
+status: PLANNED
+agents:
+  - id: ARCH_AGENT
+    scope: [architecture, interface_contracts]
+  - id: RTL_AGENT
+    scope: [rtl, unit_tests, lint]
+  - id: VERIF_AGENT
+    scope: [simulation, assertions, regressions]
+  - id: PD_AGENT
+    scope: [synthesis, physical_design]
+  - id: CAMERA_AGENT
+    scope: [bsp, media, network, ai_runtime]
+  - id: SECURITY_AGENT
+    scope: [threat_model, secure_boot, update, hardening]
+  - id: COMPLIANCE_AGENT
+    scope: [requirement_mapping, evidence_pack]
+  - id: EVIDENCE_AGENT
+    scope: [artifact_hashing, manifest, claim_checks]
+  - id: FUNDING_AGENT
+    scope: [program_tracking, coverage_matrix]
+common_rules: [no_secret_access_by_default, no_irreversible_action_without_approval, evidence_required_for_status_promotion]
