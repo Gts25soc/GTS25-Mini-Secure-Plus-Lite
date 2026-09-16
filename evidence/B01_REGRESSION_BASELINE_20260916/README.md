@@ -6,9 +6,10 @@ Independent replay of the current GTS25-P1-MIN Lite RTL from the dedicated Lite 
 ## Tested source identity
 - Repository: `Gts25soc/GTS25-Mini-Secure-Plus-Lite`
 - PR: `#1`
-- Engineering test head at first replay: `ddb35dfef00285e91c3dfdd86eab0bbee10c20de`
-- GitHub PR merge ref tested by Actions: `0dd821e94b78fa9a7b84558327ca70eab8efbf8a`
-- Workflow run: `35113215503`
+- First engineering replay head: `ddb35dfef00285e91c3dfdd86eab0bbee10c20de`
+- First workflow run: `35113215503`
+- Latest successful workflow head: `35f5a8d2c9b2aa82e272d7bce1ccca02aa1772ed`
+- Latest successful workflow run: `35113717149`
 
 ## Environment
 - Runner: Ubuntu 24.04.5 LTS
@@ -25,9 +26,10 @@ Independent replay of the current GTS25-P1-MIN Lite RTL from the dedicated Lite 
 - Memories: 0; memory bits: 0.
 - No combinational latch was inferred in the reported processes.
 - Baseline script terminated with `B01_BASELINE=PASS`.
+- Latest GitHub Actions baseline job conclusion: `success`.
 
 ## CI infrastructure note
-The first workflow run was marked failed only because the optional `actions/upload-artifact` step hit the account artifact-storage quota. The RTL regressions and Yosys synthesis had already completed successfully. The workflow has been changed so artifact upload is convenience-only and cannot override the engineering result.
+The first workflow run was marked failed only because `actions/upload-artifact` hit the account artifact-storage quota after the engineering checks had passed. The workflow now makes artifact upload optional/non-blocking and publishes the engineering result in the job summary. GitHub Actions officially supports `continue-on-error` for non-gating steps.
 
 ## Non-claims
 This evidence does **not** prove foundry standard-cell count, die area, timing closure, PDK mapping, DRC/LVS, power integrity, fabrication readiness, working silicon, camera readiness, or STQC certification.
