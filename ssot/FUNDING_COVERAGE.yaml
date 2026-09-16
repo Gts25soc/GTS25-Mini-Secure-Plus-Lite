@@ -1,0 +1,82 @@
+schema_version: "1.2"
+document_id: FUNDING_COVERAGE
+status: PLANNED
+current_scope: TAPEOUT_ONLY
+zero_cash_definition: "Every payable liability required to reach accepted tapeout must be covered before due date; expected reimbursement is not treated as cash available."
+
+track_1_zero_cash:
+  goal: "Reach accepted tapeout with zero company cash"
+  preferred_routes:
+    - id: CHIPIN_DLI_OR_C2S_SPONSORED
+      status: IDENTIFIED_NOT_AWARDED
+      rationale: "ChipIN provides EDA/fab access and MPW support to eligible Indian startups/MSMEs/academia; exact fiscal/payment mechanics require approval."
+      source_urls:
+        - "https://c2s.gov.in/MPW_Services.jsp"
+        - "https://www.chips-dli.gov.in/DLI/EDANew"
+      zero_cash_condition: "EDA/PDK/MPW invoices must be paid directly by program/sponsor or another approved partner; reimbursement after TSCI payment does not count as zero cash."
+    - id: ACADEMIC_OR_OEM_SPONSORED_MPW
+      status: UNMAPPED
+      rationale: "Partner institution or OEM directly funds a qualified MPW slot while TSCI retains agreed foreground IP rights."
+    - id: SPONSORED_OPEN_DERIVATIVE
+      status: BLOCKED_PENDING_FOUNDER_PUBLICATION_APPROVAL
+      rationale: "A public/open derivative could use sponsored open-silicon routes, but proprietary P1 RTL must not be released merely to obtain free fabrication."
+
+track_2_least_cost_private_ip:
+  goal: "Pay only what is required to obtain a real accepted tapeout while keeping the proprietary P1 design private"
+  priority_order:
+    - id: IHP_PRIVATE_LOW_COST_MPW
+      status: RFQ_REQUIRED
+      pricing_note: "IHP states private-IP participation in its low-cost MPW program is available at 20% off standard MPW pricing; exact process, minimum-area and run quote must be confirmed."
+      source_urls:
+        - "https://dk.ihp-microelectronics.com/OpenSourceRequest.php"
+        - "https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/schedule-price-list"
+    - id: CHIPFOUNDRY_CHIPIGNITE
+      status: CURRENT_COMMERCIAL_FALLBACK
+      pricing_public_usd: 14950
+      capacity_note: "Up to 15 mm2 user area with standard I/O platform; private designs and commercial rights are supported."
+      current_shuttle: CI2612
+      projected_tapeout: "2026-12-07"
+      source_urls:
+        - "https://chipfoundry.io/chipignite"
+        - "https://chipfoundry.io/faqs"
+        - "https://platform.chipfoundry.io/status/ci2612"
+    - id: EUROPRATICE_28NM
+      status: NOT_RECOMMENDED_FOR_FIRST_PAID_PROOF_UNLESS_SPONSORED
+      process: "GlobalFoundries 28nm SLPe"
+      public_standard_price_eur_per_mm2: 12430
+      reason: "Commercial 28nm area price is far above mature/open-node proof routes for a first tapeout."
+      source_url: "https://europractice-ic.com/schedules-prices-2026/"
+
+conditional_public_route:
+  id: TINY_TAPEOUT_IHP26B
+  status: BLOCKED_BY_CURRENT_IP_POLICY
+  process: "IHP SG13G2 130nm open PDK via Tiny Tapeout"
+  submission_close_date: "2026-09-21"
+  public_release_requirement: true
+  note: "Tiny Tapeout terms state submitted designs and documentation are published and must use Apache-2.0-compatible licensing. Use only if founder explicitly approves a separate open derivative."
+  source_urls:
+    - "https://tinytapeout.com/terms/"
+    - "https://tinytapeout.com/chips/"
+
+required_cost_buckets_for_current_exit:
+  eda_access: UNMAPPED
+  pdk_access: UNMAPPED
+  verification_compute: UNMAPPED
+  physical_design_signoff: UNMAPPED
+  mpw_slot_or_fabrication_commitment: UNMAPPED
+  submission_or_program_fee: UNMAPPED
+  engineering_staff: UNMAPPED
+
+not_required_for_current_exit:
+  packaging: DEFERRED
+  pcb_bringup: DEFERRED
+  lab_silicon_test: DEFERRED
+  camera_components: DEFERRED
+  compliance_testing: DEFERRED
+  stqc_fees: DEFERRED
+
+current_decision_rule:
+  - "Attempt ChipIN/DLI/sponsor coverage first for literal zero-company-cash tapeout."
+  - "Request an IHP private-IP low-cost MPW quote in parallel."
+  - "Keep chipIgnite CI2612 as the private, schedule-controlled fallback."
+  - "Do not use Tiny Tapeout for proprietary P1 unless founder separately approves an open-source derivative."
