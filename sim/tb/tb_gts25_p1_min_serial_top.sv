@@ -81,7 +81,6 @@ module tb_gts25_p1_min_serial_top;
       begin
         @(posedge sclk); #1; cs_n = 1'b0;
         for (i=7;i>=0;i=i-1) tx_bit(opcode[i]);
-        // Once the opcode is rejected, further clocks must remain inert.
         repeat (4) tx_bit(1'b1);
         @(negedge sclk); cs_n = 1'b1; mosi = 1'b0;
         repeat (2) begin @(posedge sclk); #1; end
@@ -95,7 +94,6 @@ module tb_gts25_p1_min_serial_top;
         for (i=7;i>=0;i=i-1) tx_bit(OP_WRITE[i]);
         for (i=15;i>=12;i=i-1) tx_bit(1'b0);
         @(negedge sclk); cs_n = 1'b1; mosi = 1'b0;
-        // First edge detects the abort; second edge latches the error in core.
         repeat (2) begin @(posedge sclk); #1; end
       end
     endtask
@@ -138,6 +136,10 @@ module tb_gts25_p1_min_serial_top;
       serial_write(16'h0010, 32'h0000_1000);
       serial_write(16'h0014, 32'h0000_2000);
       serial_write(16'h0018, 32'h0000_0007);
+      serial_read(16'h0010, rdata); expect32("S02A_ACTIVE_POLICY_BASE", rdata, 32'h0000_1000);
+      serial_read(16'h0014, rdata); expect32("S02B_ACTIVE_POLICY_LIMIT", rdata, 32'h0000_2000);
+      serial_read(16'h0018, rdata); expect32("S02C_ACTIVE_POLICY_PERMS", rdata, 32'h0000_0007);
+
       serial_write(16'h0020, 32'h0000_1100);
       serial_write(16'h0024, 32'h0000_0000);
       serial_write(16'h0028, 32'h0000_0001);
@@ -159,15 +161,11 @@ module tb_gts25_p1_min_serial_top;
       if (alert !== 1'b0) fail("S08_CLEAR_ALERT");
       pass("S08_CLEAR_ALERT");
 
-      // The 56th write bit must cause exactly one register transaction even
-      // if the host incorrectly leaves chip select asserted for more clocks.
       serial_write(16'h0020, 32'h0000_1100);
       serial_write_hold_cs(16'h0028, 32'h0000_0001, 4);
       serial_read(16'h0050, rdata);
       expect32("S09_SINGLE_COMMIT_WITH_CS_HELD", rdata, 32'h0000_0003);
 
-      // Invalid opcode is a no-op at the register interface and becomes
-      // sticky protocol evidence at STICKY_STATUS[3].
       serial_invalid_opcode(8'h7F);
       serial_read(16'h0054, rdata);
       if ((rdata & 32'h0000_0008) != 32'h0000_0008) fail("S10_INVALID_OPCODE_STICKY");
@@ -176,17 +174,14 @@ module tb_gts25_p1_min_serial_top;
       pass("S11_INVALID_OPCODE_ALERT");
       serial_write(16'h0058, 32'h0000_0008);
       if (alert !== 1'b0) fail("S11B_CLEAR_PROTOCOL_ALERT");
+      pass("S11B_CLEAR_PROTOCOL_ALERT");
 
-      // Releasing CS in the middle of a frame is deterministic: no write is
-      // committed and protocol_error becomes sticky evidence.
       serial_abort_partial_write();
       serial_read(16'h0054, rdata);
       if ((rdata & 32'h0000_0008) != 32'h0000_0008) fail("S12_ABORTED_FRAME_STICKY");
       pass("S12_ABORTED_FRAME_STICKY");
       serial_write(16'h0058, 32'h0000_0008);
 
-      // Asserting reset in the middle of a frame must synchronously recover
-      // the externally observed protocol state after reset is released.
       reset_mid_frame();
       serial_read(16'h0000, rdata);
       expect32("S13_RESET_RECOVERY_VERSION", rdata, 32'h0001_0000);
