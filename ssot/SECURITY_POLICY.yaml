@@ -1,0 +1,16 @@
+schema_version: "1.0"
+document_id: SECURITY_POLICY
+status: TARGET
+principles: [secure_by_default, least_privilege, deny_unused_services, signed_updates, auditable_changes, local_operation]
+key_material:
+  git_storage_allowed: false
+  production_keys_status: NOT_GENERATED
+  canonical_policy: governance/GTS25_KEY_MATERIAL_POLICY.md
+  allowed_in_yaml: [vault_reference, key_id, public_key_hash, certificate_fingerprint]
+prohibited:
+  - plaintext_private_keys
+  - passwords
+  - PDK_secrets
+  - production_unlock_tokens
+  - vendor_test_secrets_promoted_to_production
+human_approval_required_for: [production_key_ceremony, certificate_authority_changes, secure_boot_root_change, vulnerability_acceptance]
