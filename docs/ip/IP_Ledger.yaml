@@ -1,0 +1,54 @@
+- ip_id: GTS25_AXI_BURST_CHECK
+  name: GTS25 AXI Burst Policy Checker
+  source_path: rtl/gts25/gts25_axi_burst_check.sv
+  integration_mode: COPIED_FROM_FULL_SOC_REPOSITORY
+  upstream_origin: Gts25soc/GTS25-Mini-Secure-Plus
+  upstream_branch: stage1/ssot-founder-freeze-20260916
+  upstream_blob_sha: c8e505c0f4d12e2da0de6f1a561761a87da08942
+  license_class: PROPRIETARY_TSCI
+  ssot_role: Required combinational policy checker for GTS25-P1-MIN
+  status: PARTIAL_PASS
+  evidence:
+    - evidence/STAGE2_P1_MIN_CORE_SMOKE_20260916/README.md
+    - evidence/STAGE2_P1_MIN_SERIAL_20260916/README.md
+  do_not_claim: [foundry_mapped, silicon_proven, tapeout_ready]
+
+- ip_id: GTS25_AXI_BURST_GUARD
+  name: GTS25 AXI Burst Policy Guard and Telemetry
+  source_path: rtl/gts25/gts25_axi_burst_guard.sv
+  integration_mode: COPIED_FROM_FULL_SOC_REPOSITORY
+  upstream_origin: Gts25soc/GTS25-Mini-Secure-Plus
+  upstream_branch: stage1/ssot-founder-freeze-20260916
+  upstream_blob_sha: 5f5733e7367034ed323494c55ded3fd8fa682750
+  license_class: PROPRIETARY_TSCI
+  ssot_role: Required policy/evidence engine reused by GTS25-P1-MIN
+  status: PARTIAL_PASS
+  evidence:
+    - evidence/STAGE2_P1_MIN_CORE_SMOKE_20260916/README.md
+    - evidence/STAGE2_P1_MIN_SERIAL_20260916/README.md
+  do_not_claim: [foundry_mapped, silicon_proven, tapeout_ready]
+
+- ip_id: GTS25_P1_NEURO_SENTINEL_SEPE
+  name: GTS25-P1 Neuro-Sentinel and SEPE Policy/Evidence Slice
+  source_path: rtl/gts25/
+  integration_mode: TSCI_FOREGROUND_IP
+  upstream_origin: TSCI
+  license_class: PROPRIETARY_TSCI
+  ssot_role: Primary proprietary proof-silicon function for GTS25-P1-MIN
+  status: PARTIAL_PASS
+  evidence:
+    - evidence/STAGE2_P1_MIN_CORE_SMOKE_20260916/README.md
+    - evidence/STAGE2_P1_MIN_SERIAL_20260916/README.md
+  do_not_claim: [rtl_frozen, pdk_mapped, silicon_proven, tapeout_ready]
+  notes:
+    - Heavy camera/media functionality is intentionally outside P1-MIN.
+    - Public release of TSCI-specific RTL requires explicit founder approval.
+
+- ip_id: CVA6_RV64_CPU
+  name: CVA6 RISC-V Application Core
+  source_path: NOT_COPIED_TO_LITE
+  upstream_origin: https://github.com/pulp-platform/cva6.git
+  license_class: OPEN
+  ssot_role: Full GTS25-Mini-Secure-Plus only; not part of Lite P1-MIN critical path
+  status: DEFERRED
+  do_not_claim: [included_in_lite, synthesis_ready, linux_booted, fpga_validated, tapeout_ready]
