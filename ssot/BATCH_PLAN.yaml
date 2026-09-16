@@ -1,4 +1,4 @@
-schema_version: "1.1"
+schema_version: "1.2"
 document_id: BATCH_PLAN
 status: ACTIVE
 as_of_date: "2026-09-16"
@@ -21,20 +21,24 @@ batches:
     exit: "Lite repo canonical; selected RTL, SSOT and evidence migrated; old Lite PR archived."
   - id: B01
     name: WORKSPACE_AND_REGRESSION_BASELINE
-    status: CI_PASS_SERVER_REPLAY_PENDING
+    status: DONE
     objective: "Create/verify the dedicated server workspace and replay all current P1-MIN regressions from Lite only."
     progress:
       independent_github_actions_replay: PASS
-      core_regression: PASS
-      serial_regression: PASS
-      generic_yosys_check: PASS
-      dedicated_gts25_server_replay: PENDING_REMOTE_ACCESS
-      artifact_upload: OPTIONAL_BLOCKED_BY_GITHUB_STORAGE_QUOTA
-    exit: "Core and serial regressions PASS from the dedicated Lite server workspace; tool versions and commit hashes recorded."
+      dedicated_gts25_server_replay: PASS
+      core_regression: PASS_10_OF_10
+      serial_regression: PASS_8_OF_8
+      generic_yosys_check: PASS_0_PROBLEMS
+      generic_cell_stat: 2795
+      memories: 0
+      evidence: evidence/B01_SERVER_REPLAY_20260916/README.md
+    exit: "Core and serial regressions PASS from the dedicated Lite server workspace; tool versions and commit identity recorded."
   - id: B02
     name: RTL_DEPENDENCY_AND_TAPEOUT_TOP_AUDIT
-    status: PENDING_B01_SERVER_REPLAY
+    status: ACTIVE
     objective: "Prove the tapeout top contains only required, non-stub, rights-cleared RTL and freeze dependency closure."
+    expected_top: gts25_p1_min_serial_top
+    expected_source_count: 5
     exit: "No hidden stub/proxy/unlicensed dependency; provenance and IP ledger complete."
   - id: B03
     name: SERIAL_PROTOCOL_AND_RTL_HARDENING
