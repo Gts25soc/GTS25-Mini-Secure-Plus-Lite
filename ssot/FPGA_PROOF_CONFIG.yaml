@@ -1,0 +1,14 @@
+schema_version: "1.0"
+document_id: FPGA_PROOF_CONFIG
+status: PLANNED
+purpose: "pre-silicon functional proof of reusable GTS25 security/control blocks"
+board: UNKNOWN
+fpga: UNKNOWN
+scope:
+  include: [selected_P1_logic, host_interface_model, interrupt_and_fault_paths]
+  exclude: [claims_of_production_timing, claims_of_asic_power, claims_of_STQC_certification]
+exit_criteria:
+  - bitstream_reproducible
+  - host_command_demo_pass
+  - negative_security_tests_pass
+  - evidence_bundle_created
