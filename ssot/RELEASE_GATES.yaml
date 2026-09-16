@@ -1,0 +1,31 @@
+schema_version: "1.1"
+document_id: RELEASE_GATES
+status: KNOWN
+gates:
+  - id: G0_SSOT
+    pass_when: "Founder decisions frozen and Stage-1/Stage-2 SSOT files validated"
+  - id: G1_ARCH
+    pass_when: "GTS25-P1 tapeout architecture and interfaces reviewed; all route-sensitive unknowns assigned"
+  - id: G2_RTL
+    pass_when: "P1 RTL verification evidence passes with no unresolved critical issue"
+  - id: G3_FPGA_OPTIONAL
+    pass_when: "Optional pre-tapeout proof completed if required by funding/provider; this is not a mandatory current exit unless selected route requires it"
+  - id: G4_PD
+    pass_when: "Selected-PDK physical design and route-required signoff evidence complete"
+  - id: G5_TAPEOUT_READY
+    pass_when: "Final GDS/OASIS frozen, checksums recorded, rights/funding/route terms confirmed and human tapeout approval granted"
+  - id: G6_TAPEOUT_ACCEPTED
+    current_program_exit: true
+    pass_when: "Selected foundry or MPW aggregator accepts the final design for fabrication and a submission/tapeout reference is recorded"
+  - id: G7_SILICON
+    current_program_exit: false
+    deferred: true
+    pass_when: "Future packaged/bare silicon bring-up and characterization pass"
+  - id: G8_CAMERA
+    current_program_exit: false
+    deferred: true
+    pass_when: "Future exact TSIC-001-R1 hardware/software baseline passes system verification"
+  - id: G9_COMPLIANCE
+    current_program_exit: false
+    deferred: true
+    pass_when: "Future STQC/compliance submission complete; certification claim only after official issuance"
