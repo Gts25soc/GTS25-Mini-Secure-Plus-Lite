@@ -1,0 +1,19 @@
+schema_version: "1.0"
+document_id: SW_STACK
+status: TARGET
+layers:
+  boot:
+    requirements: [verified_boot_target, rollback_protection_target]
+  os_bsp:
+    host: UNKNOWN
+    requirement: "documented BSP/source access sufficient for security hardening and maintenance"
+  media:
+    requirements: [sensor_driver, ISP_pipeline, H264_H265, RTSP, ONVIF_target]
+  ai_runtime:
+    location: host_NPU
+    model_manifest_required: true
+  p1_service:
+    requirements: [driver, mailbox_API, policy_service, evidence_collector]
+  management:
+    requirements: [local_admin, secure_update, logs, time_sync, configuration_export]
+release_rule: "Every release records source commit, toolchain, dependencies, firmware hash, model hashes and target hardware revision."
