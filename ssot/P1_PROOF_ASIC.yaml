@@ -1,0 +1,55 @@
+schema_version: "1.1"
+document_id: P1_PROOF_ASIC
+status: TARGET
+asic:
+  name: GTS25-P1
+  purpose: "Lowest-risk proof ASIC to reach a real foundry/MPW tapeout with TSCI-owned secure-surveillance policy/evidence logic"
+  current_program_exit: TAPEOUT_ONLY
+  owned_function: "Neuro-Sentinel + SEPE policy/evidence slice"
+  application_cpu: none_by_default
+  optional_control_cpu: "tiny RV32 only after architecture/area review"
+  process_policy: NODE_FLEXIBLE
+  preferred_route_priority:
+    - sponsored_or_program_funded
+    - lowest_cost_open_PDK_MPW
+    - commercial_MPW_only_if_needed
+  preferred_commercial_learning_target_nm: 28
+architecture_bias:
+  - minimize_die_area
+  - minimize_hard_macros
+  - pure_digital_where_possible
+  - avoid_external_memory_requirement
+  - avoid_license_bearing_codec_IP
+  - use_simple_testable_host_interface
+interfaces:
+  host_control: "SPI-like serial mailbox or simple parallel bus; final choice after tile/IO constraints are known"
+  interrupts: TARGET
+  secure_event_log: TARGET
+  debug: "test/debug interface without production secrets"
+excluded_from_p1:
+  - full_camera_ISP
+  - DDR_controller_and_PHY
+  - production_H264_H265_codec
+  - large_NPU
+  - MIPI_CSI2_receiver
+  - Ethernet_MAC_PHY
+  - Linux_application_processor
+current_tapeout_success_criteria:
+  - canonical_RTL_frozen
+  - reproducible_RTL_verification
+  - selected_route_and_PDK_legal_access_confirmed
+  - synthesis_and_STA_pass_for_selected_PDK
+  - route_required_DRC_LVS_antenna_density_checks_pass
+  - final_GDS_or_OASIS_archived_with_hash
+  - MPW_or_foundry_submission_accepted
+not_required_for_current_exit:
+  - packaged_silicon
+  - silicon_bringup
+  - host_to_P1_camera_demo
+  - camera_hardware
+  - STQC_submission
+future_success_criteria:
+  - packaged_silicon_if_later_funded
+  - host_to_P1_secure_command_demo
+  - hybrid_camera_integration
+  - compliance_path
