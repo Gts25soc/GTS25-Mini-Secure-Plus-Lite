@@ -13,6 +13,7 @@ module gts25_p1_min_core #(
     output logic [31:0] reg_rdata_o,
     output logic        reg_ready_o,
 
+    input  logic        protocol_error_i,
     output logic        alert_o
 );
 
@@ -93,6 +94,8 @@ module gts25_p1_min_core #(
     wire wr_clear_status = reg_valid_i && reg_write_i && (reg_addr_i == A_CLEAR_STATUS);
     wire wr_selftest = reg_valid_i && reg_write_i && (reg_addr_i == A_SELFTEST_CONTROL);
 
+    // P1-MIN has a single-cycle, always-local register target. Reads are
+    // combinational; writes are consumed on the next active clock edge.
     assign reg_ready_o = reg_valid_i;
 
     assign guard_policy_we           = wr_policy_perms;
@@ -235,6 +238,11 @@ module gts25_p1_min_core #(
                 if (reg_wdata_i[2]) sticky_status_q[2] <= 1'b0;
                 if (reg_wdata_i[3]) sticky_status_q[3] <= 1'b0;
             end
+
+            // A frontend protocol fault is security-relevant evidence and is
+            // therefore latched until software explicitly clears bit 3.
+            if (protocol_error_i)
+                sticky_status_q[3] <= 1'b1;
 
             // Deterministic structural self-test. This does not claim a
             // cryptographic KAT; it proves the control/evidence path is alive.
