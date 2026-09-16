@@ -1,4 +1,4 @@
-schema_version: "1.0"
+schema_version: "1.1"
 document_id: P1_MIN_REGISTER_MAP
 status: TARGET
 as_of_date: "2026-09-16"
@@ -6,6 +6,7 @@ chip: GTS25-P1
 variant: P1-MIN
 register_width_bits: 32
 address_unit: byte
+b03_semantics_frozen: true
 
 registers:
   - {name: VERSION, address: "0x0000", access: RO, reset: "0x00010000", purpose: "P1-MIN architecture version"}
@@ -16,18 +17,18 @@ registers:
   - {name: POLICY_PERMISSIONS, address: "0x0018", access: RW_GATED, reset: "0x00000000", purpose: "Policy enable/read/write permission bits"}
   - {name: REQUEST_ADDR, address: "0x0020", access: RW, reset: "0x00000000", purpose: "Address to evaluate"}
   - {name: REQUEST_CONTROL, address: "0x0024", access: RW, reset: "0x00000000", purpose: "Read/write request type and reserved future attributes"}
-  - {name: REQUEST_COMMIT, address: "0x0028", access: WO_PULSE, reset: "0x00000000", purpose: "Commit one policy-check transaction"}
+  - {name: REQUEST_COMMIT, address: "0x0028", access: WO_PULSE, reset: "0x00000000", purpose: "Commit exactly one policy-check transaction per completed serial write frame"}
   - {name: RESULT_STATUS, address: "0x002C", access: RO, reset: "0x00000000", purpose: "Last allow/deny result and deny reason"}
   - {name: LAST_DENIED_ADDR, address: "0x0030", access: RO, reset: "0x00000000", purpose: "Last denied address"}
   - {name: LAST_DENY_REASON, address: "0x0034", access: RO, reset: "0x00000000", purpose: "Last deny reason"}
-  - {name: ALLOW_READ_COUNT, address: "0x0040", access: RO, reset: "0x00000000", purpose: "Saturating or wrapping 16-bit telemetry counter exposed in 32 bits"}
-  - {name: ALLOW_WRITE_COUNT, address: "0x0044", access: RO, reset: "0x00000000", purpose: "Saturating or wrapping 16-bit telemetry counter exposed in 32 bits"}
-  - {name: DENY_READ_COUNT, address: "0x0048", access: RO, reset: "0x00000000", purpose: "Saturating or wrapping 16-bit telemetry counter exposed in 32 bits"}
-  - {name: DENY_WRITE_COUNT, address: "0x004C", access: RO, reset: "0x00000000", purpose: "Saturating or wrapping 16-bit telemetry counter exposed in 32 bits"}
-  - {name: EVENT_SEQUENCE, address: "0x0050", access: RO, reset: "0x00000000", purpose: "Monotonic event sequence counter; wrap behavior documented"}
-  - {name: STICKY_STATUS, address: "0x0054", access: RO, reset: "0x00000000", purpose: "Sticky deny/policy-update/self-test status"}
-  - {name: CLEAR_STATUS, address: "0x0058", access: WO_W1C, reset: "0x00000000", purpose: "Clear software-clearable sticky status and telemetry as explicitly defined"}
-  - {name: SELFTEST_CONTROL, address: "0x0060", access: WO_PULSE, reset: "0x00000000", purpose: "Launch deterministic known-answer policy test"}
+  - {name: ALLOW_READ_COUNT, address: "0x0040", access: RO, reset: "0x00000000", purpose: "Wrapping 16-bit telemetry counter exposed in 32 bits"}
+  - {name: ALLOW_WRITE_COUNT, address: "0x0044", access: RO, reset: "0x00000000", purpose: "Wrapping 16-bit telemetry counter exposed in 32 bits"}
+  - {name: DENY_READ_COUNT, address: "0x0048", access: RO, reset: "0x00000000", purpose: "Wrapping 16-bit telemetry counter exposed in 32 bits"}
+  - {name: DENY_WRITE_COUNT, address: "0x004C", access: RO, reset: "0x00000000", purpose: "Wrapping 16-bit telemetry counter exposed in 32 bits"}
+  - {name: EVENT_SEQUENCE, address: "0x0050", access: RO, reset: "0x00000000", purpose: "Wrapping 32-bit committed-event sequence counter"}
+  - {name: STICKY_STATUS, address: "0x0054", access: RO, reset: "0x00000000", purpose: "Sticky deny, rejected-policy-update, self-test-failure-reserved, and serial-protocol-error evidence"}
+  - {name: CLEAR_STATUS, address: "0x0058", access: WO_W1C, reset: "0x00000000", purpose: "Clear selected STICKY_STATUS bits only; telemetry counters are not cleared"}
+  - {name: SELFTEST_CONTROL, address: "0x0060", access: WO_PULSE, reset: "0x00000000", purpose: "Launch deterministic structural control/evidence-path self-test"}
   - {name: SELFTEST_RESULT, address: "0x0064", access: RO, reset: "0x00000000", purpose: "Self-test pass/fail/failure vector"}
 
 bitfields:
@@ -48,8 +49,13 @@ bitfields:
   STICKY_STATUS:
     - {bit: 0, name: deny_seen}
     - {bit: 1, name: policy_update_rejected}
-    - {bit: 2, name: selftest_failed}
-    - {bit: 3, name: protocol_error}
+    - {bit: 2, name: selftest_failed, implementation: RESERVED_UNTIL_FAIL_PATH_EXISTS}
+    - {bit: 3, name: protocol_error, implementation: ACTIVE_B03}
+  CLEAR_STATUS:
+    - {bit: 0, name: clear_deny_seen}
+    - {bit: 1, name: clear_policy_update_rejected}
+    - {bit: 2, name: clear_selftest_failed}
+    - {bit: 3, name: clear_protocol_error}
   SELFTEST_RESULT:
     - {bit: 0, name: done}
     - {bit: 1, name: pass}
@@ -70,7 +76,10 @@ deny_reason_encoding:
 
 rules:
   - "Policy registers change only while policy_update_window is asserted and no request commit is active."
-  - "REQUEST_COMMIT causes exactly one telemetry update."
+  - "REQUEST_COMMIT causes exactly one telemetry/event update for one completed serial write frame, even if chip select remains asserted afterward."
   - "A denied transaction may not also be marked allowed."
+  - "Unsupported serial opcodes and chip-select release during a partial frame set STICKY_STATUS.protocol_error and do not create a register write."
+  - "CLEAR_STATUS is write-one-to-clear for STICKY_STATUS only and does not reset allow/deny telemetry counters or EVENT_SEQUENCE."
+  - "All counters wrap modulo their implemented width; saturation is not implemented in P1-MIN."
   - "No register contains production secret key material."
-  - "Addresses and fields may change before RTL freeze; after G1_ARCH changes require change control."
+  - "Addresses and B03 semantics are controlled; later changes require CHANGE_CONTROL evidence."
