@@ -1,0 +1,18 @@
+schema_version: "1.0"
+document_id: INTERFACE_CONTRACTS
+status: PLANNED
+contracts:
+  - id: IC-HOST-P1-001
+    endpoints: [camera_host, GTS25-P1]
+    purpose: "authenticated command, policy and event evidence exchange"
+    transport: LOW_PIN_COUNT_SYNCHRONOUS_SERIAL_TARGET
+    required_properties: [versioned_protocol, bounded_messages, error_reporting, fail_safe_behavior]
+  - id: IC-SENSOR-HOST-001
+    endpoints: [image_sensor, camera_host]
+    transport: MIPI_CSI2_TARGET
+    status: DEFERRED_AFTER_TAPEOUT
+  - id: IC-HOST-NET-001
+    endpoints: [camera_host, ethernet]
+    transports: [RTSP_TARGET, ONVIF_TARGET, HTTPS_TARGET]
+    status: DEFERRED_AFTER_TAPEOUT
+contract_rule: "No interface is considered frozen until electrical, protocol, versioning, error behavior and test vectors are documented."
