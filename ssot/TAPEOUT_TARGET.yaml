@@ -1,0 +1,47 @@
+schema_version: "1.0"
+document_id: TAPEOUT_TARGET
+status: KNOWN
+last_updated_utc: "2026-09-16T08:30:00Z"
+founder_intent:
+  immediate_program_exit: TAPEOUT_ONLY
+  meaning: "The current zero-cash and least-cost tracks end when the final GDS/OASIS and required signoff/package metadata are accepted by the selected MPW/foundry route for fabrication. Packaged silicon, camera integration and STQC are later stages and are not current track exit criteria."
+  supersedes_broader_stage1_exit: true
+
+definition_of_tapeout_complete:
+  required:
+    - final_RTL_frozen
+    - reproducible_verification_evidence
+    - selected_PDK_and_legal_access_confirmed
+    - synthesis_STA_and_physical_design_complete
+    - DRC_clean
+    - LVS_clean
+    - antenna_and_density_checks_closed_as_required
+    - final_GDS_or_OASIS_archived_with_hash
+    - foundry_or_MPW_aggregator_submission_accepted
+    - tapeout_submission_reference_recorded
+  not_required_for_current_exit:
+    - wafer_fabrication_completion
+    - packaged_devices
+    - silicon_bringup
+    - camera_board
+    - camera_firmware
+    - STQC_application
+    - STQC_certification
+    - BIS_or_wireless_market_access
+
+scope:
+  chip: GTS25-P1
+  preferred_character: "small digital proof ASIC carrying one real TSCI-owned security/policy/evidence function"
+  process_policy: NODE_FLEXIBLE
+  route_1: ZERO_COMPANY_CASH_IF_SPONSORED
+  route_2: LOWEST_FEASIBLE_PAID_TAPEOUT
+
+claim_policy:
+  after_gds_ready: "tapeout-ready only if all route-required signoff evidence is complete"
+  after_submission: "submitted for tapeout"
+  after_acceptance: "taped out / accepted for fabrication"
+  forbidden_before_silicon_return:
+    - silicon_proven
+    - production_chip
+    - camera_soc
+    - STQC_certified
