@@ -21,14 +21,13 @@ RTL=(
   echo "YOSYS=$(yosys -V)"
 } | tee "$OUT/tool_versions.txt"
 
-# First preserve all prior functional guarantees and the B02 dependency audit.
+# Preserve all prior functional guarantees and the B02 dependency audit.
 bash "$ROOT/sim/scripts/run_verilator_p1_min_selfcheck.sh" 2>&1 | tee "$OUT/core_regression.log"
 bash "$ROOT/sim/scripts/run_verilator_p1_min_serial_selfcheck.sh" 2>&1 | tee "$OUT/serial_hardening_regression.log"
 bash "$ROOT/scripts/run_b02_rtl_audit.sh" "$OUT/b02_replay" 2>&1 | tee "$OUT/b02_replay.log"
 
-# Strict warning inventory. Warnings do not terminate this exploratory run;
-# B03 is promoted to PASS only when this count is zero or an explicit waiver
-# is committed and referenced by the batch evidence.
+# Strict warning inventory. B03 may only PASS with zero errors and zero
+# warnings unless a later reviewed waiver mechanism is explicitly added.
 verilator --lint-only -Wall -Wno-fatal \
   --top-module gts25_p1_min_serial_top \
   "${RTL[@]}" 2>&1 | tee "$OUT/verilator_lint.log"
@@ -40,6 +39,10 @@ printf 'LINT_WARNINGS=%s\nLINT_ERRORS=%s\n' "$LINT_WARNINGS" "$LINT_ERRORS" | te
 if [ "$LINT_ERRORS" -ne 0 ]; then
   echo 'B03_HARDENING=FAIL_LINT_ERROR' | tee "$OUT/result.txt"
   exit 3
+fi
+if [ "$LINT_WARNINGS" -ne 0 ]; then
+  echo 'B03_HARDENING=FAIL_LINT_WARNING' | tee "$OUT/result.txt"
+  exit 4
 fi
 
 # Generic structural synthesis is retained as a route-independent hygiene gate.
@@ -55,8 +58,4 @@ grep -q 'B02_RTL_AUDIT=PASS' "$OUT/b02_replay.log"
 
 sha256sum "${RTL[@]}" > "$OUT/tapeout_source_sha256.txt"
 
-if [ "$LINT_WARNINGS" -eq 0 ]; then
-  echo 'B03_HARDENING=PASS' | tee "$OUT/result.txt"
-else
-  echo 'B03_HARDENING=LINT_REVIEW_REQUIRED' | tee "$OUT/result.txt"
-fi
+echo 'B03_HARDENING=PASS' | tee "$OUT/result.txt"
