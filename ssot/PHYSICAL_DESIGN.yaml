@@ -1,0 +1,22 @@
+schema_version: "1.0"
+document_id: PHYSICAL_DESIGN
+status: PLANNED
+p1:
+  pdk: UNKNOWN
+  node_nm: UNKNOWN
+  shuttle: UNKNOWN
+  die_area_mm2: UNKNOWN
+  package: UNKNOWN
+  targets:
+    timing: UNKNOWN
+    power: UNKNOWN
+    utilization: UNKNOWN
+signoff_required:
+  - synthesis
+  - STA
+  - DRC
+  - LVS
+  - antenna
+  - IR_drop_if_applicable
+  - final_GDS_hash
+rule: "PDK-specific values must come from licensed/sponsored source and must not be guessed into SSOT."
