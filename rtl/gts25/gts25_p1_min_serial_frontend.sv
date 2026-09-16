@@ -21,7 +21,9 @@ module gts25_p1_min_serial_frontend (
     logic [5:0]  bit_count_q;
     logic [7:0]  opcode_q;
     logic [15:0] addr_q;
-    logic [31:0] write_data_q;
+    // Only the first 31 payload bits need storage; the final payload bit is
+    // concatenated directly into reg_wdata_o on the commit clock.
+    logic [30:0] write_data_q;
     logic [31:0] read_shift_q;
     logic        frame_done_q;
 
@@ -44,7 +46,7 @@ module gts25_p1_min_serial_frontend (
             bit_count_q      <= 6'd0;
             opcode_q         <= 8'd0;
             addr_q           <= 16'd0;
-            write_data_q     <= 32'd0;
+            write_data_q     <= 31'd0;
             read_shift_q     <= 32'd0;
             frame_done_q     <= 1'b0;
             protocol_error_o <= 1'b0;
@@ -66,7 +68,7 @@ module gts25_p1_min_serial_frontend (
                 bit_count_q  <= 6'd0;
                 opcode_q     <= 8'd0;
                 addr_q       <= 16'd0;
-                write_data_q <= 32'd0;
+                write_data_q <= 31'd0;
                 read_shift_q <= 32'd0;
                 frame_done_q <= 1'b0;
                 reg_write_o  <= 1'b0;
@@ -95,13 +97,13 @@ module gts25_p1_min_serial_frontend (
                         reg_valid_o <= 1'b1;
                     end
                 end else if (opcode_q == OP_WRITE) begin
-                    write_data_q <= {write_data_q[30:0], serial_data_i};
-
                     if (bit_count_q == 6'd55) begin
                         reg_write_o  <= 1'b1;
-                        reg_wdata_o  <= {write_data_q[30:0], serial_data_i};
+                        reg_wdata_o  <= {write_data_q, serial_data_i};
                         reg_valid_o  <= 1'b1;
                         frame_done_q <= 1'b1;
+                    end else begin
+                        write_data_q <= {write_data_q[29:0], serial_data_i};
                     end
                 end else if (opcode_q == OP_READ) begin
                     if (bit_count_q == 6'd24) begin
