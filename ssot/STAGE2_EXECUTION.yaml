@@ -1,0 +1,40 @@
+schema_version: "1.1"
+document_id: STAGE2_EXECUTION
+stage: "2"
+status: ACTIVE
+last_updated_utc: "2026-09-16T09:45:00Z"
+objective: "Complete the Lite P1-MIN route-independent RTL proof, technology area fit and MPW route selection before route-specific physical design."
+workstreams:
+  - id: S2_1
+    name: p1_min_core_and_serial_interface
+    status: PARTIAL_PASS
+    outputs:
+      - rtl/gts25/gts25_p1_min_core.sv
+      - rtl/gts25/gts25_p1_min_serial_frontend.sv
+      - rtl/gts25/gts25_p1_min_serial_top.sv
+    evidence:
+      - evidence/STAGE2_P1_MIN_CORE_SMOKE_20260916/README.md
+      - evidence/STAGE2_P1_MIN_SERIAL_20260916/README.md
+  - id: S2_2
+    name: p1_min_area_fit
+    status: NEXT
+    target_flows: [IHP_SG13G2_open_estimation, SKY130, GF180_if_useful]
+    output: "technology-mapped cell/core/die-area estimates with constraints and tool versions"
+  - id: S2_3
+    name: zero_cash_route
+    status: PENDING_HUMAN_SUBMISSION
+    target: "ChipIN/DLI/C2S or direct sponsor covering tapeout-required liabilities before due"
+  - id: S2_4
+    name: least_cost_private_route
+    status: PENDING_HUMAN_SUBMISSION
+    target: "IHP private MPW RFQ; chipIgnite fallback"
+  - id: S2_5
+    name: route_specific_pd
+    status: BLOCKED_BY_ROUTE_SELECTION
+  - id: S2_6
+    name: final_streamout_and_provider_acceptance
+    status: BLOCKED_BY_S2_5
+stop_conditions:
+  - "Do not mix Lite development back into the full GTS25-Mini-Secure-Plus repository."
+  - "Do not accept a public-IP shuttle for proprietary P1 without founder approval."
+  - "Do not claim tapeout-ready until route-specific signoff is complete."
