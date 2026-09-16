@@ -1,4 +1,4 @@
-schema_version: "1.0"
+schema_version: "1.1"
 document_id: BATCH_PLAN
 status: ACTIVE
 as_of_date: "2026-09-16"
@@ -21,12 +21,19 @@ batches:
     exit: "Lite repo canonical; selected RTL, SSOT and evidence migrated; old Lite PR archived."
   - id: B01
     name: WORKSPACE_AND_REGRESSION_BASELINE
-    status: NEXT
+    status: CI_PASS_SERVER_REPLAY_PENDING
     objective: "Create/verify the dedicated server workspace and replay all current P1-MIN regressions from Lite only."
-    exit: "Core and serial regressions PASS from Lite repo; tool versions and commit hashes recorded."
+    progress:
+      independent_github_actions_replay: PASS
+      core_regression: PASS
+      serial_regression: PASS
+      generic_yosys_check: PASS
+      dedicated_gts25_server_replay: PENDING_REMOTE_ACCESS
+      artifact_upload: OPTIONAL_BLOCKED_BY_GITHUB_STORAGE_QUOTA
+    exit: "Core and serial regressions PASS from the dedicated Lite server workspace; tool versions and commit hashes recorded."
   - id: B02
     name: RTL_DEPENDENCY_AND_TAPEOUT_TOP_AUDIT
-    status: PENDING
+    status: PENDING_B01_SERVER_REPLAY
     objective: "Prove the tapeout top contains only required, non-stub, rights-cleared RTL and freeze dependency closure."
     exit: "No hidden stub/proxy/unlicensed dependency; provenance and IP ledger complete."
   - id: B03
