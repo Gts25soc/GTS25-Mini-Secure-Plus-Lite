@@ -1,0 +1,70 @@
+schema_version: "1.0"
+document_id: P1_MIN_SERIAL_PROTOCOL
+status: B03_CONTROLLED_TARGET
+as_of_date: "2026-09-16"
+chip: GTS25-P1
+variant: P1-MIN
+
+physical_contract:
+  clock_source: HOST_SUPPLIED
+  chip_select: ACTIVE_LOW
+  bit_order: MSB_FIRST
+  sample_input_on: RISING_EDGE
+  sample_output_after: RISING_EDGE
+  serial_clock_max_hz: TBD_AFTER_PDK_STA
+  io_voltage: TBD_AFTER_PAD_LIBRARY_SELECTION
+
+frame:
+  clocks: 56
+  fields:
+    - {clock_bits: "0:7", width: 8, field: opcode}
+    - {clock_bits: "8:23", width: 16, field: register_address}
+    - {clock_bits: "24:55", width: 32, field: payload}
+  opcodes:
+    READ: "0x01"
+    WRITE: "0x02"
+
+write_semantics:
+  - "The payload is the 32-bit register write data."
+  - "Exactly one register write-valid pulse is generated when bit 55 is accepted."
+  - "Holding chip select low after a complete frame is inert; no additional register transaction may be generated until chip select is released and a new frame begins."
+
+read_semantics:
+  - "After the address field completes, the frontend issues one read transaction to the local register target."
+  - "The current P1-MIN core contract returns ready combinationally with valid and presents combinational read data."
+  - "Read data bits 31 down to 0 are observed after rising edges for payload clocks 24 through 55."
+  - "Host input during the read payload phase is don't-care; driving zero is recommended."
+
+error_semantics:
+  invalid_opcode:
+    behavior: "No register write; pulse protocol_error; remainder of frame inert until chip select release."
+  partial_frame_abort:
+    condition: "chip select is released after at least one accepted frame bit but before a complete or already-rejected frame"
+    behavior: "No partial write; pulse protocol_error."
+  read_target_not_ready:
+    behavior: "Pulse protocol_error and make the remainder of the frame inert."
+  reset_mid_frame:
+    behavior: "Asynchronous active-low reset clears frontend and core protocol state; the next transaction must begin from chip-select-high idle."
+  evidence:
+    sticky_register: STICKY_STATUS
+    sticky_bit: 3
+    name: protocol_error
+    clear: "Write 1 to CLEAR_STATUS bit 3."
+
+security_scope:
+  - "P1-MIN serial transport is intended as a local low-pin-count chip-to-host control interface, not a network protocol."
+  - "This revision does not provide link encryption, message authentication, replay protection, or a CRC. Those are not to be claimed."
+  - "Security value in P1-MIN comes from bounded policy/evidence behavior and deterministic error containment, not from authenticated serial transport."
+
+verification_requirements:
+  - valid_read
+  - valid_write
+  - exactly_one_commit_if_chip_select_held_low_after_frame
+  - invalid_opcode_no_register_write_and_protocol_error_sticky
+  - partial_frame_abort_no_register_write_and_protocol_error_sticky
+  - reset_mid_frame_recovery
+  - back_to_back_frames_after_idle_release
+  - protocol_error_write_one_to_clear
+
+change_control:
+  - "Opcode values, frame length, edge convention, register-address width, or error semantics require an explicit CHANGE_CONTROL entry after B03."
