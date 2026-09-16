@@ -1,0 +1,23 @@
+schema_version: "1.0"
+document_id: SSOT_README
+status: KNOWN
+purpose: "Machine-readable single source of truth for the GTS25-P1 tapeout program and deferred post-tapeout camera/compliance stages."
+current_exit: TAPEOUT_ACCEPTED
+important_files:
+  founder_decisions: ssot/FOUNDER_DECISIONS.yaml
+  program: ssot/PROGRAM.yaml
+  tapeout_target: ssot/TAPEOUT_TARGET.yaml
+  tapeout_routes: ssot/TAPEOUT_ROUTES.yaml
+  tapeout_route_decision: ssot/TAPEOUT_ROUTE_DECISION.yaml
+  tapeout_execution: ssot/TAPEOUT_EXECUTION.yaml
+  tapeout_checklist: ssot/TAPEOUT_CHECKLIST.yaml
+  proof_asic: ssot/P1_PROOF_ASIC.yaml
+  status_model: ssot/STATUS_MODEL.yaml
+  funding: ssot/FUNDING_COVERAGE.yaml
+  release_gates: ssot/RELEASE_GATES.yaml
+  ip_ledger: docs/ip/IP_Ledger.yaml
+rules:
+  - "Do not equate tapeout with fabricated or validated silicon."
+  - "Do not spend current tapeout track on camera/STQC unless separately funded or directly required for tapeout."
+  - "Do not publish proprietary P1 RTL for a cheap shuttle without founder approval."
+  - "Do not claim zero company cash until every tapeout-required liability is directly covered before due."
