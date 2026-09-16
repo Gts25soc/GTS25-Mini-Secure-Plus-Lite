@@ -1,0 +1,50 @@
+name: B01 Lite Baseline
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install RTL tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys
+
+      - name: Run B01 baseline
+        run: |
+          chmod +x scripts/run_b01_baseline.sh
+          chmod +x sim/scripts/run_verilator_p1_min_selfcheck.sh
+          chmod +x sim/scripts/run_verilator_p1_min_serial_selfcheck.sh
+          scripts/run_b01_baseline.sh "$GITHUB_WORKSPACE/evidence/B01_BASELINE_CI"
+
+      - name: Publish baseline summary
+        if: always()
+        run: |
+          echo '## GTS25-P1-MIN B01 baseline' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f evidence/B01_BASELINE_CI/result.txt ]; then
+            cat evidence/B01_BASELINE_CI/result.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'B01 result file was not produced.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Artifact upload is convenience-only; GitHub storage quota is not an RTL/verification gate.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload baseline evidence (optional)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: b01-baseline-evidence
+          path: evidence/B01_BASELINE_CI/
+          if-no-files-found: warn
