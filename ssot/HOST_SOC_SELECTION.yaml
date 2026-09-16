@@ -1,0 +1,20 @@
+schema_version: "1.0"
+document_id: HOST_SOC_SELECTION
+stage: "2.1"
+status: DEFERRED_AFTER_TAPEOUT
+last_updated_utc: "2026-09-16T00:00:00Z"
+selection_objective:
+  product: TSIC-001-R1
+  role: "Commercial media host for hybrid GTS25-P1 camera"
+  requirements: [native_5mp_camera_pipeline, hardware_h264_h265_encode, mipi_csi2_input, linux_bsp_with_rebuildable_sources, documented_security_and_secure_boot, local_edge_ai_acceleration, ethernet_support, stqc_evidence_friendliness, practical_india_procurement, no_mandatory_cloud_dependency]
+recommendation:
+  preferred_candidate: TI_AM62A7
+  decision_status: DEFERRED_AFTER_TAPEOUT
+  rationale:
+    - "Official TI specification supports ISP throughput up to 5MP at 60fps."
+    - "Official TI specification supports H.264/H.265 video encode/decode up to 4K UHD class."
+    - "2 TOPS edge-AI accelerator gives adequate headroom for person/vehicle and selected face workloads."
+    - "Public documentation and software manifests are favorable for later STQC TCF/SBOM and supply-chain evidence."
+selection_rules:
+  - "Do not freeze any host SoC until the Lite tapeout exit is complete unless separately funded."
+  - "Keep host SoC separate from GTS25-P1 ownership claims."
