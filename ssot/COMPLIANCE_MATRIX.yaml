@@ -1,0 +1,18 @@
+schema_version: "1.0"
+document_id: COMPLIANCE_MATRIX
+status: PLANNED
+frameworks:
+  - id: STQC_ER01
+    applicability: TARGET
+    exact_revision: UNKNOWN
+    evidence_owner: compliance
+    gaps: [host_soc_unknown, sensor_unknown, firmware_baseline_unknown, exact_test_scope_to_be_mapped]
+  - id: BIS_PRODUCT_REQUIREMENTS
+    applicability: TO_BE_CONFIRMED_FOR_FINAL_SKU
+    exact_standard: UNKNOWN
+  - id: OSS_LICENSE_COMPLIANCE
+    applicability: REQUIRED
+    evidence: docs/ip/IP_Ledger.yaml
+rules:
+  - "Compliance statements require exact cited requirement and matching evidence."
+  - "Do not claim certified until certificate is actually issued for the exact product configuration."
