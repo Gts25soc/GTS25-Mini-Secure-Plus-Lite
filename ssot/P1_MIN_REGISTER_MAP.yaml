@@ -1,0 +1,76 @@
+schema_version: "1.0"
+document_id: P1_MIN_REGISTER_MAP
+status: TARGET
+as_of_date: "2026-09-16"
+chip: GTS25-P1
+variant: P1-MIN
+register_width_bits: 32
+address_unit: byte
+
+registers:
+  - {name: VERSION, address: "0x0000", access: RO, reset: "0x00010000", purpose: "P1-MIN architecture version"}
+  - {name: BUILD_ID, address: "0x0004", access: RO, reset: "route_build_hash_low32", purpose: "Non-secret build identity"}
+  - {name: CONTROL, address: "0x0008", access: RW, reset: "0x00000000", purpose: "Global enable and controlled-policy-update mode"}
+  - {name: POLICY_BASE, address: "0x0010", access: RW_GATED, reset: "0x00000000", purpose: "Inclusive allowed base address"}
+  - {name: POLICY_LIMIT_EXCL, address: "0x0014", access: RW_GATED, reset: "0x00000000", purpose: "Exclusive allowed limit address"}
+  - {name: POLICY_PERMISSIONS, address: "0x0018", access: RW_GATED, reset: "0x00000000", purpose: "Policy enable/read/write permission bits"}
+  - {name: REQUEST_ADDR, address: "0x0020", access: RW, reset: "0x00000000", purpose: "Address to evaluate"}
+  - {name: REQUEST_CONTROL, address: "0x0024", access: RW, reset: "0x00000000", purpose: "Read/write request type and reserved future attributes"}
+  - {name: REQUEST_COMMIT, address: "0x0028", access: WO_PULSE, reset: "0x00000000", purpose: "Commit one policy-check transaction"}
+  - {name: RESULT_STATUS, address: "0x002C", access: RO, reset: "0x00000000", purpose: "Last allow/deny result and deny reason"}
+  - {name: LAST_DENIED_ADDR, address: "0x0030", access: RO, reset: "0x00000000", purpose: "Last denied address"}
+  - {name: LAST_DENY_REASON, address: "0x0034", access: RO, reset: "0x00000000", purpose: "Last deny reason"}
+  - {name: ALLOW_READ_COUNT, address: "0x0040", access: RO, reset: "0x00000000", purpose: "Saturating or wrapping 16-bit telemetry counter exposed in 32 bits"}
+  - {name: ALLOW_WRITE_COUNT, address: "0x0044", access: RO, reset: "0x00000000", purpose: "Saturating or wrapping 16-bit telemetry counter exposed in 32 bits"}
+  - {name: DENY_READ_COUNT, address: "0x0048", access: RO, reset: "0x00000000", purpose: "Saturating or wrapping 16-bit telemetry counter exposed in 32 bits"}
+  - {name: DENY_WRITE_COUNT, address: "0x004C", access: RO, reset: "0x00000000", purpose: "Saturating or wrapping 16-bit telemetry counter exposed in 32 bits"}
+  - {name: EVENT_SEQUENCE, address: "0x0050", access: RO, reset: "0x00000000", purpose: "Monotonic event sequence counter; wrap behavior documented"}
+  - {name: STICKY_STATUS, address: "0x0054", access: RO, reset: "0x00000000", purpose: "Sticky deny/policy-update/self-test status"}
+  - {name: CLEAR_STATUS, address: "0x0058", access: WO_W1C, reset: "0x00000000", purpose: "Clear software-clearable sticky status and telemetry as explicitly defined"}
+  - {name: SELFTEST_CONTROL, address: "0x0060", access: WO_PULSE, reset: "0x00000000", purpose: "Launch deterministic known-answer policy test"}
+  - {name: SELFTEST_RESULT, address: "0x0064", access: RO, reset: "0x00000000", purpose: "Self-test pass/fail/failure vector"}
+
+bitfields:
+  CONTROL:
+    - {bit: 0, name: global_enable}
+    - {bit: 1, name: policy_update_window}
+  POLICY_PERMISSIONS:
+    - {bit: 0, name: policy_enable}
+    - {bit: 1, name: read_enable}
+    - {bit: 2, name: write_enable}
+  REQUEST_CONTROL:
+    - {bit: 0, name: request_write, meaning: "0=read, 1=write"}
+  RESULT_STATUS:
+    - {bit: 0, name: result_valid}
+    - {bit: 1, name: allowed}
+    - {bit: 2, name: denied}
+    - {bits: "7:4", name: deny_reason}
+  STICKY_STATUS:
+    - {bit: 0, name: deny_seen}
+    - {bit: 1, name: policy_update_rejected}
+    - {bit: 2, name: selftest_failed}
+    - {bit: 3, name: protocol_error}
+  SELFTEST_RESULT:
+    - {bit: 0, name: done}
+    - {bit: 1, name: pass}
+    - {bits: "15:8", name: failure_vector}
+
+deny_reason_encoding:
+  "0x0": NONE
+  "0x1": POLICY_DISABLED
+  "0x2": POLICY_INVALID
+  "0x3": READ_PERMISSION
+  "0x4": WRITE_PERMISSION
+  "0x5": REQUEST_FORM_UNSUPPORTED
+  "0x6": RESERVED
+  "0x7": SIZE_UNSUPPORTED
+  "0x8": ADDRESS_OVERFLOW
+  "0x9": BELOW_BASE
+  "0xA": ABOVE_LIMIT
+
+rules:
+  - "Policy registers change only while policy_update_window is asserted and no request commit is active."
+  - "REQUEST_COMMIT causes exactly one telemetry update."
+  - "A denied transaction may not also be marked allowed."
+  - "No register contains production secret key material."
+  - "Addresses and fields may change before RTL freeze; after G1_ARCH changes require change control."
