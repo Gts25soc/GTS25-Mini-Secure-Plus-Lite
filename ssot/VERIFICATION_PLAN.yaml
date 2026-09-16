@@ -1,0 +1,11 @@
+schema_version: "1.0"
+document_id: VERIFICATION_PLAN
+status: PLANNED
+levels:
+  rtl_unit: [lint, compile, directed_tests, assertions]
+  ip_integration: [bus_protocol_checks, reset_tests, interrupt_tests, negative_tests]
+  soc: [boot_path_target, memory_map, fault_injection, security_policy_tests]
+  p1: [mailbox_tests, replay_tests_target, evidence_log_integrity, synthesis_regression]
+  camera: [stream_stability, reboot_recovery, update_rollback, ONVIF_target, RTSP, AI_accuracy, soak_test, network_security]
+evidence_rule: "Every PASS links command, tool version, commit, log and artifact hash."
+promotion_rule: "No BLOCKED or UNKNOWN item may be silently promoted by narrative text."
