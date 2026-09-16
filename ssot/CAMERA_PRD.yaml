@@ -1,0 +1,34 @@
+schema_version: "1.1"
+document_id: CAMERA_PRD
+status: DEFERRED_AFTER_TAPEOUT
+current_program_exit_required: false
+resume_after_gate: G6_TAPEOUT_ACCEPTED
+model: TSIC-001-R1
+product_type: "5MP secure AI IP camera"
+architecture: "documented commercial media host + GTS25-P1 companion ASIC"
+mandatory:
+  network: [wired_ethernet]
+  poe: OPTIONAL_TARGET
+  local_operation_without_cloud: true
+  video: [H264, H265]
+  streaming: [RTSP, ONVIF_TARGET]
+  security:
+    - signed_firmware
+    - secure_update
+    - least_privilege_services
+    - credential_hardening
+    - auditable_configuration
+  ai:
+    person_detection: TARGET
+    vehicle_detection: TARGET
+    face_detection: TARGET_CONDITIONAL_ON_RIGHTS
+    face_recognition: TARGET_CONDITIONAL_ON_RIGHTS
+not_in_rev_a_baseline:
+  - wifi
+  - mandatory_cloud
+  - black_box_firmware_without_security_evidence
+unknowns:
+  host_soc: UNKNOWN
+  camera_pcba: UNKNOWN
+  image_sensor: UNKNOWN
+note: "Do not spend current Track-1/Track-2 tapeout budget or schedule on camera host, sensor, PCB or STQC work unless it directly reduces tapeout risk or is funded separately."
