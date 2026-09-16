@@ -1,0 +1,37 @@
+name: B03 Serial RTL Hardening
+
+on:
+  pull_request:
+    branches:
+      - b02/rtl-dependency-audit-20260916
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hardening:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install RTL tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys
+
+      - name: Run B03 hardening suite
+        run: |
+          chmod +x scripts/run_b03_hardening.sh
+          chmod +x scripts/run_b02_rtl_audit.sh
+          chmod +x sim/scripts/run_verilator_p1_min_selfcheck.sh
+          chmod +x sim/scripts/run_verilator_p1_min_serial_selfcheck.sh
+          scripts/run_b03_hardening.sh "$GITHUB_WORKSPACE/evidence/B03_HARDENING_CI"
+
+      - name: Publish result summary
+        if: always()
+        run: |
+          if [ -f evidence/B03_HARDENING_CI/result.txt ]; then cat evidence/B03_HARDENING_CI/result.txt; fi
+          if [ -f evidence/B03_HARDENING_CI/lint_summary.txt ]; then cat evidence/B03_HARDENING_CI/lint_summary.txt; fi
