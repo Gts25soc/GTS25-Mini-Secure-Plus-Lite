@@ -1,0 +1,28 @@
+schema_version: "1.0"
+document_id: RISK_REGISTER
+status: KNOWN
+risks:
+  - id: R-001
+    risk: "CVA6 full integration remains blocked"
+    severity: HIGH
+    mitigation: "Keep full-SoC CPU work evidence-gated; do not put CVA6 on P1 critical path."
+  - id: R-002
+    risk: "Camera host SoC/BSP not frozen"
+    severity: HIGH
+    mitigation: "Defer host selection until after current tapeout exit unless separately funded."
+  - id: R-003
+    risk: "Sponsored MPW route may impose publication or IP terms"
+    severity: HIGH
+    mitigation: "Founder approval required before accepting public RTL or ownership obligations."
+  - id: R-004
+    risk: "Reimbursement mistaken for zero-upfront funding"
+    severity: HIGH
+    mitigation: "Use FUNDING_COVERAGE state machine and cash-coverage test."
+  - id: R-005
+    risk: "Exact STQC configuration drifts during development"
+    severity: HIGH
+    mitigation: "Deferred until post-tapeout camera phase; later freeze model/BOM/firmware before submission."
+  - id: R-006
+    risk: "Lite work leaks back into full GTS25 Mini Secure+ baseline"
+    severity: HIGH
+    mitigation: "Use GTS25-Mini-Secure-Plus-Lite as canonical repo for zero/least-cost P1-MIN tapeout work; copy from full repo only with provenance."
