@@ -1,0 +1,190 @@
+schema_version: "1.0"
+document_id: P1_MIN_ARCHITECTURE
+status: TARGET
+as_of_date: "2026-09-16"
+chip: GTS25-P1
+variant: P1-MIN
+current_goal: TAPEOUT_ONLY
+
+architecture_intent:
+  summary: "Small proprietary pure-digital proof ASIC implementing the first bounded Neuro-Sentinel/SEPE policy-and-evidence slice. Optimize first for verifiability, die area, low I/O count and portability across sponsored/low-cost mature-node MPW routes."
+  not_a_camera_soc: true
+  not_a_linux_soc: true
+  no_internal_claim_of_cryptographic_authentication_until_crypto_exists: true
+
+clock_reset:
+  architecture: SINGLE_EXTERNAL_CLOCK_DOMAIN
+  preferred_clock_source: "external clock or serial-interface clock accepted directly by core; no PLL in P1-MIN"
+  reset: "external active-low reset with route/provider-specific reset conditioning added only during PDK integration"
+
+external_interface:
+  preferred: LOW_PIN_COUNT_SYNCHRONOUS_SERIAL
+  concept: "SPI-like command/register transport; exact edge/CPOL/CPHA contract to be frozen with RTL"
+  minimum_signals:
+    - serial_clock_i
+    - chip_select_n_i
+    - serial_data_i
+    - serial_data_o
+    - reset_n_i
+    - alert_o
+  reason: "Avoid exposing a wide AXI/parallel bus at package pads while retaining a deterministic host-driven proof interface."
+
+functional_blocks:
+  - id: P1F-001
+    name: serial_command_frontend
+    status: TO_IMPLEMENT
+    function: "Decode low-pin-count host commands into internal register and request operations."
+  - id: P1F-002
+    name: policy_register_bank
+    status: TO_IMPLEMENT
+    function: "Hold enable/read/write permissions plus protected base/limit range and controlled update state."
+  - id: P1F-003
+    name: address_policy_guard
+    status: REUSE_AND_MINIMIZE
+    function: "Allow/deny a requested access based on policy, operation type, address footprint and supported request form."
+    candidate_reuse:
+      - rtl/gts25/gts25_axi_burst_check.sv
+      - rtl/gts25/gts25_axi_burst_guard.sv
+    parameter_reduction_target:
+      address_width: 32
+      data_width: 32
+      counter_width: 16
+      first_tapeout_request_mode: "single-beat fixed/increment subset; remove unused AXI-specific complexity only after equivalence tests"
+  - id: P1F-004
+    name: security_event_evidence
+    status: REUSE_AND_MINIMIZE
+    function: "Capture sticky deny/error state, last offending address/reason, allow/deny counters and monotonically increasing event sequence."
+    candidate_reuse:
+      - rtl/gts25/gts25_axi_burst_guard.sv
+      - rtl/gts25/poc/gts25_poc_axi_write_error_monitor.sv
+    note: "Do not copy the full outstanding AXI tracker into P1-MIN unless synthesis shows clear value; preserve only evidence features required by the frozen P1 interface."
+  - id: P1F-005
+    name: alert_status
+    status: TO_IMPLEMENT
+    function: "Expose deny/error event via one alert output and readable sticky status."
+  - id: P1F-006
+    name: build_identity
+    status: TO_IMPLEMENT
+    function: "Read-only magic, architecture version and build identifier. No secret identity material."
+  - id: P1F-007
+    name: deterministic_self_test
+    status: TO_IMPLEMENT
+    function: "Known-answer policy checks exercising allow, deny, boundary and invalid-policy cases without external memory."
+
+register_model:
+  transport: serial_command_frontend
+  logical_width_bits: 32
+  minimum_registers:
+    - VERSION
+    - CONTROL
+    - POLICY_BASE
+    - POLICY_LIMIT_EXCL
+    - POLICY_PERMISSIONS
+    - REQUEST_ADDR
+    - REQUEST_CONTROL
+    - REQUEST_COMMIT
+    - RESULT_STATUS
+    - LAST_DENIED_ADDR
+    - LAST_DENY_REASON
+    - ALLOW_READ_COUNT
+    - ALLOW_WRITE_COUNT
+    - DENY_READ_COUNT
+    - DENY_WRITE_COUNT
+    - EVENT_SEQUENCE
+    - STICKY_STATUS
+    - CLEAR_STATUS
+    - SELFTEST_CONTROL
+    - SELFTEST_RESULT
+
+excluded_from_p1_min:
+  - CVA6
+  - Linux
+  - NVDLA_full_core
+  - full_NPU
+  - ISP
+  - MIPI_CSI2
+  - DDR_controller
+  - DDR_PHY
+  - H264_H265_codec
+  - Ethernet_MAC
+  - Ethernet_PHY
+  - USB_PHY
+  - PCIe
+  - PLL
+  - analog_IP
+  - external_memory_requirement
+  - production_key_storage
+  - production_secure_boot
+
+optional_only_after_base_area_known:
+  - tiny_RV32_control_core
+  - compact_SHA_or_AES_block_with_clear_commercial_rights
+  - small_provider_supported_SRAM
+  - deeper_event_FIFO
+
+reuse_policy:
+  permitted_existing_non_stub_candidates:
+    - rtl/gts25/gts25_axi_burst_check.sv
+    - rtl/gts25/gts25_axi_burst_guard.sv
+    - rtl/gts25/gts25_axi_guard_router.sv
+    - rtl/gts25/gts25_axi_guard_isolated_router.sv
+    - rtl/gts25/gts25_nvdla_axi_normalizer.sv
+    - rtl/gts25/poc/gts25_poc_axi_write_error_monitor.sv
+  prohibited_in_tapeout_top:
+    - "Any file or module still designated *_stub"
+    - "Any proxy intended only to satisfy parsing or elaboration"
+    - "Any IP without resolved licence/ownership"
+  rule: "Existing logic is a candidate, not automatically qualified. Every reused block requires P1-specific regression evidence before inclusion."
+
+verification_minimum:
+  directed_cases:
+    - policy_disabled_denies
+    - invalid_base_limit_denies
+    - read_permission_enforced
+    - write_permission_enforced
+    - lower_boundary
+    - upper_boundary
+    - address_overflow
+    - policy_update_only_in_allowed_state
+    - exactly_once_counter_update
+    - sticky_status_clear
+    - reset_clean_state
+    - self_test_known_answer
+  randomized:
+    - request_address_and_permission_cross_product
+    - serial_command_sequences
+    - reset_during_idle_only_for_base_tapeout
+  formal_candidates:
+    - deny_never_generates_allow_same_cycle
+    - counters_change_only_on_commit
+    - policy_registers_change_only_on_authorized_update
+    - sticky_fault_persists_until_clear_or_reset
+
+physical_design_bias:
+  first_goal_clock_mhz: 25
+  stretch_goal_clock_mhz: 50
+  floorplan: "provider minimum practical core/die area after synthesis"
+  memory_macros: NONE_BY_DEFAULT
+  io_strategy: "provider padframe or shuttle wrapper; keep custom functional I/O minimal"
+  test_strategy: "serial interface plus self-test; add provider-required scan/DFT only when route is selected"
+
+area_fit_outputs_required:
+  - generic_synthesis_cell_count
+  - yosys_gate_equivalent_estimate
+  - candidate_PDK_area_IHP130
+  - candidate_PDK_area_SKY130
+  - candidate_PDK_area_GF180_if_useful
+  - io_or_tile_fit
+  - max_clock_estimate
+  - power_estimate_if_flow_supports_it
+
+promotion_gate:
+  id: P1_MIN_AREA_FIT
+  pass_when:
+    - "serial/register protocol is frozen"
+    - "no stub/proxy is reachable from P1-MIN tapeout top"
+    - "all minimum directed tests pass"
+    - "generic synthesis passes"
+    - "gate count and I/O count are recorded"
+    - "at least one realistic MPW wrapper/process fit is demonstrated"
+    - "IP/licence ledger is complete for every instantiated block"
