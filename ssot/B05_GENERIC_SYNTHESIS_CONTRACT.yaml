@@ -1,0 +1,85 @@
+schema_version: "1.0"
+document_id: B05_GENERIC_SYNTHESIS_CONTRACT
+status: ACTIVE
+as_of_date: "2026-09-16"
+program: GTS25-Mini-Secure-Plus-Lite
+batch: B05
+objective: "Produce reproducible technology-independent synthesis metrics and a bounded candidate-node standard-cell area reference without making physical-design or tapeout-readiness claims."
+
+tapeout_top: gts25_p1_min_serial_top
+frozen_sources:
+  - rtl/gts25/gts25_axi_burst_check.sv
+  - rtl/gts25/gts25_axi_burst_guard.sv
+  - rtl/gts25/gts25_p1_min_core.sv
+  - rtl/gts25/gts25_p1_min_serial_frontend.sv
+  - rtl/gts25/gts25_p1_min_serial_top.sv
+
+entry_gate:
+  required_batch: B04
+  required_result: B04_VERIFICATION=PASS
+  rule: "Do not publish B05 metrics for RTL that fails the B04 directed/random/formal verification replay."
+
+generic_synthesis:
+  tool: Yosys
+  hierarchy: flattened
+  metrics:
+    - flattened_generic_cell_count
+    - generic_ff_cell_count
+    - input_port_bits
+    - output_port_bits
+    - inout_port_bits
+    - generic_cell_type_histogram
+  claim_class: technology_independent_structural_metric
+
+candidate_reference_mapping:
+  provider: IHP
+  technology: SG13G2
+  nominal_node: 130nm
+  library: sg13g2_stdcell
+  corner: typ_1p20V_25C
+  upstream_repository: IHP-GmbH/IHP-Open-PDK
+  pinned_revision: 5e6d592e4002946a4616f798c357f0f3c06cf3b6
+  liberty_path: ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+  liberty_md5: 8f5182c483de30937ea2cf67d124cdbe
+  pdk_public_status: PREVIEW_EARLY_ACCESS_REFERENCE_ONLY
+  metrics:
+    - mapped_cell_count
+    - mapped_cell_types
+    - standard_cell_area_um2
+    - standard_cell_area_mm2
+    - planning_core_box_at_45_percent_utilization
+    - planning_core_box_at_55_percent_utilization
+    - planning_core_box_at_65_percent_utilization
+  mapping_rule: "All mapped leaf-cell types must resolve in the pinned Liberty file."
+  claim_class: reference_standard_cell_mapping_only
+
+explicit_exclusions:
+  - IO pads and ESD cells
+  - pad ring and package
+  - SRAM and other hard macros
+  - clock-tree synthesis
+  - power distribution network
+  - placement and routing whitespace
+  - tap, filler, decap and density-fill cells
+  - extraction and parasitics
+  - setup/hold timing closure
+  - power and IR/EM closure
+  - DRC, LVS and antenna signoff
+  - foundry acceptance
+  - production PDK qualification
+  - tapeout readiness
+
+pass_criteria:
+  - B04 replay passes
+  - frozen five-file hierarchy synthesizes after flattening
+  - Yosys structural check reports no blocking problem
+  - candidate Liberty file matches pinned checksum
+  - candidate mapping completes
+  - no unresolved mapped leaf-cell types remain
+  - a positive standard-cell area is reported
+  - evidence records exact Git commit, tool version, source hashes and library revision
+
+interpretation:
+  - "The reported standard-cell area is not die area."
+  - "The utilization-derived square is only a planning lower-bound for core-box sizing before physical design."
+  - "B07 remains responsible for mapping against the legally authorized MPW/foundry PDK selected in B06."

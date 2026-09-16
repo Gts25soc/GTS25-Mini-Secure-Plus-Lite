@@ -1,0 +1,57 @@
+name: B05 Generic Synthesis and Area Fit
+
+on:
+  push:
+    branches:
+      - b05/generic-synthesis-area-fit-20260916
+  pull_request:
+    paths:
+      - 'rtl/**'
+      - 'sim/**'
+      - 'formal/**'
+      - 'scripts/**'
+      - 'ssot/**'
+      - '.github/workflows/b05-synthesis-area.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthesis-area:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install open-source verification and synthesis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys curl jq
+
+      - name: Run B05 synthesis and reference area flow
+        run: |
+          chmod +x scripts/run_b02_rtl_audit.sh
+          chmod +x scripts/run_b03_hardening.sh
+          chmod +x scripts/run_b04_verification.sh
+          chmod +x scripts/run_b05_generic_synthesis.sh
+          chmod +x sim/scripts/run_verilator_p1_min_selfcheck.sh
+          chmod +x sim/scripts/run_verilator_p1_min_serial_selfcheck.sh
+          scripts/run_b05_generic_synthesis.sh "$GITHUB_WORKSPACE/evidence/B05_SYNTHESIS_CI"
+
+      - name: Print bounded results
+        if: always()
+        run: |
+          test -f evidence/B05_SYNTHESIS_CI/result.txt && cat evidence/B05_SYNTHESIS_CI/result.txt || true
+          test -f evidence/B05_SYNTHESIS_CI/generic_metrics.json && cat evidence/B05_SYNTHESIS_CI/generic_metrics.json || true
+          test -f evidence/B05_SYNTHESIS_CI/ihp_area_metrics.json && cat evidence/B05_SYNTHESIS_CI/ihp_area_metrics.json || true
+
+      - name: Upload B05 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: B05_SYNTHESIS_CI
+          path: evidence/B05_SYNTHESIS_CI
+          if-no-files-found: error
+          retention-days: 30
