@@ -1,0 +1,53 @@
+schema_version: "1.0"
+document_id: TAPEOUT_ROUTE_DECISION
+status: ACTIVE
+as_of_date: "2026-09-16"
+
+founder_constraint:
+  immediate_target: TAPEOUT_ONLY
+  proprietary_p1_private_by_default: true
+
+current_route_ranking:
+  - rank: 1
+    route: CHIPIN_DLI_OR_DIRECT_SPONSOR
+    track: ZERO_COMPANY_CASH
+    reason: "Best match to founder zero-cash objective if EDA/PDK/MPW cost is directly covered before due."
+    blocker: "No written award/payment commitment yet; next applicable shuttle must be confirmed."
+  - rank: 2
+    route: IHP_PRIVATE_LOW_COST_MPW
+    track: LEAST_COST_PRIVATE
+    reason: "IHP publishes a private-IP path at a discount to standard MPW pricing; potentially much cheaper than bundled commercial shuttles for a very small die."
+    blocker: "Exact private price, minimum area, CMOS5L/SG13C eligibility and tape-in must be confirmed by written quote."
+  - rank: 3
+    route: CHIPFOUNDRY_CHIPIGNITE_CI2612
+    track: SCHEDULE_CONTROLLED_PRIVATE_FALLBACK
+    reason: "Public price and December 2026 projected tapeout are visible; proprietary designs need not be open-sourced."
+    blocker: "Base cost is 14950 USD even though current objective stops at tapeout."
+  - rank: 4
+    route: TINY_TAPEOUT_IHP26B
+    track: LOWEST_PUBLIC_COST
+    reason: "Very low tile pricing and a near-term open shuttle."
+    blocker: "Tiny Tapeout terms require publication and Apache-2.0-compatible licensing; conflicts with current proprietary P1 policy."
+  - rank: 5
+    route: EUROPRATICE_GF28
+    track: COMMERCIAL_28NM
+    reason: "Useful later for production-oriented PPA."
+    blocker: "Public 28nm area price is too high for the immediate proof-tapeout objective unless materially sponsored."
+
+decision_today:
+  selected_design_strategy: "Build one route-independent P1-MIN proprietary digital core now."
+  selected_zero_cash_strategy: "Apply/seek direct coverage through ChipIN/DLI/partner routes."
+  selected_paid_strategy: "Obtain IHP private-IP minimum-area quote; retain chipIgnite CI2612 as fallback."
+  not_selected: "Tiny Tapeout for proprietary P1 because publication is mandatory under its current terms."
+  camera_and_stqc: DEFERRED
+
+next_engineering_gate:
+  name: P1_MIN_AREA_FIT
+  pass_when:
+    - top_level_function_frozen
+    - all_stubs_removed_from_tapeout_top
+    - route_independent_synthesis_passes
+    - gate_count_known
+    - IO_count_known
+    - estimated_area_available_for_IHP_SKY130_GF180
+    - at_least_one_route_budget_or_sponsor_path_viable
