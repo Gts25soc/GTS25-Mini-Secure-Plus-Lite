@@ -1,0 +1,13 @@
+schema_version: "1.0"
+document_id: EVIDENCE_INDEX
+status: PLANNED
+legacy_evidence_root: evidence/
+entries:
+  - id: EV-CVA6-001
+    subject: CVA6_RV64_CPU
+    refs:
+      - evidence/SOC-AUTO-078U_CVA6_INTERRUPTS_CAST_AB_PROBE
+      - evidence/SOC-AUTO-079_RESTART_SOC_DEVELOPMENT_20260614_131648
+      - evidence/SOC-AUTO-080_CVA6_VENDORIZE_SOURCE
+    supports: "source recovery/integration investigation only"
+    does_not_support: [synthesis_ready, soc_integrated, linux_booted, fpga_validated, tapeout_ready]
