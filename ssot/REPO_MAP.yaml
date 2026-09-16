@@ -1,0 +1,23 @@
+schema_version: "1.1"
+document_id: REPO_MAP
+status: KNOWN
+repository: Gts25soc/GTS25-Mini-Secure-Plus-Lite
+default_branch: main
+source_repository: Gts25soc/GTS25-Mini-Secure-Plus
+source_branch: stage1/ssot-founder-freeze-20260916
+source_baseline_branch: consolidation/irb1-source-recovery
+migration_date: "2026-09-16"
+paths:
+  ssot: ssot/
+  rtl: rtl/
+  simulation: sim/
+  constraints: constraints/
+  automation: automation/
+  evidence: evidence/
+  ip_ledger: docs/ip/IP_Ledger.yaml
+  provenance: PROVENANCE.md
+rules:
+  - "This Lite repository is independent from the full GTS25-Mini-Secure-Plus development line."
+  - "SSOT describes truth/status; source trees implement it; evidence proves promotions."
+  - "Do not duplicate IP truth outside docs/ip/IP_Ledger.yaml."
+  - "Any future copy from the full SoC repository must record source repository, branch/commit, file path, licence/ownership and reason for reuse."
