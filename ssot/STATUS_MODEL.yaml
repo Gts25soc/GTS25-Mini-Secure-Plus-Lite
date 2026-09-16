@@ -1,0 +1,22 @@
+schema_version: "1.1"
+document_id: STATUS_MODEL
+technical_status:
+  allowed: [UNKNOWN, TARGET, PLANNED, IN_PROGRESS, PARTIAL_PASS, PASS, BLOCKED, DEFERRED, SUPERSEDED]
+  rules:
+    PASS: "Requires reproducible evidence."
+    PARTIAL_PASS: "Evidence supports only the stated scope."
+    TARGET: "Desired state, not achieved fact."
+    UNKNOWN: "Must not be converted into a public claim."
+claim_status:
+  allowed: [NOT_ALLOWED, INTERNAL_ONLY, EVIDENCE_BACKED, APPROVED_PUBLIC]
+funding_status:
+  allowed: [UNMAPPED, IDENTIFIED, APPLICATION_READY, APPLIED, CONDITIONAL_APPROVAL, AWARDED, PO_ISSUED, ADVANCE_RECEIVED, PAID_DIRECTLY_BY_SPONSOR, REIMBURSED, CLOSED]
+  rule: "Never map APPLIED, CONDITIONAL_APPROVAL or expected reimbursement to AWARDED or cash available."
+tapeout_status:
+  allowed: [NOT_STARTED, ARCHITECTURE_FROZEN, RTL_FROZEN, VERIFIED, PDK_SELECTED, PD_IN_PROGRESS, SIGNOFF_PENDING, TAPEOUT_READY, SUBMITTED_FOR_TAPEOUT, TAPEOUT_ACCEPTED, FABRICATION_STARTED]
+  rules:
+    TAPEOUT_READY: "Final design data and required signoff are complete for the selected route, but design has not yet been accepted for fabrication."
+    SUBMITTED_FOR_TAPEOUT: "Final submission has been sent to the selected MPW/foundry route; acceptance is pending."
+    TAPEOUT_ACCEPTED: "Provider has accepted the design for fabrication and a submission/tapeout reference is recorded. This is the current Track-1/Track-2 program exit."
+    FABRICATION_STARTED: "Lot start or equivalent manufacturing evidence exists; not required for current program exit."
+claim_rule: "Only claim the strongest state directly supported by recorded evidence. TAPEOUT_ACCEPTED does not imply fabricated silicon, silicon validation, camera readiness or STQC certification."
