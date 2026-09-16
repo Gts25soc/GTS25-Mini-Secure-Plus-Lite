@@ -1,0 +1,29 @@
+schema_version: "1.0"
+document_id: AI_MODEL_LEDGER
+status: PLANNED
+models:
+  - id: AI-PERSON-001
+    function: person_detection
+    status: UNKNOWN
+    weights_hash: null
+    training_data_rights: UNKNOWN
+    deployment_target: host_NPU
+  - id: AI-VEHICLE-001
+    function: vehicle_detection
+    status: UNKNOWN
+    weights_hash: null
+    training_data_rights: UNKNOWN
+    deployment_target: host_NPU
+  - id: AI-FACE-DET-001
+    function: face_detection
+    status: UNKNOWN
+    weights_hash: null
+    training_data_rights: UNKNOWN
+    deployment_target: host_NPU
+  - id: AI-FACE-REC-001
+    function: face_recognition
+    status: UNKNOWN
+    weights_hash: null
+    training_data_rights: UNKNOWN
+    deployment_target: host_NPU
+release_gate: "No model ships until provenance, licence, accuracy test set, bias/limitations note, runtime compatibility and cryptographic hash are recorded."
