@@ -1,0 +1,22 @@
+schema_version: "1.0"
+document_id: APPROVAL_POLICY
+status: KNOWN
+autonomous_allowed:
+  - code_generation
+  - reversible_refactoring
+  - test_generation
+  - simulation
+  - documentation_updates
+  - evidence_indexing
+  - non_destructive_analysis
+human_approval_required:
+  - spending_or_purchase_order
+  - legal_or_licence_acceptance
+  - NDA_or_PDK_terms
+  - tapeout_submission
+  - production_key_operations
+  - STQC_or_BIS_declarations
+  - public_performance_or_readiness_claims
+  - public_release_of_TSCI_specific_RTL
+  - destructive_branch_or_history_operations
+rule: "AI must stop at the approval gate and present evidence, impact and rollback information."
