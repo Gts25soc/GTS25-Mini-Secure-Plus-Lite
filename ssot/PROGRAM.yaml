@@ -1,0 +1,32 @@
+schema_version: "1.1"
+document_id: PROGRAM
+status: KNOWN
+program:
+  name: "GTS25 Mini Secure+"
+  company: "Techno Support Core Innovations Private Limited"
+  stage: STAGE_2_TAPEOUT_ONLY_FREEZE
+  immediate_goal: "Tape out GTS25-P1 at zero company cash if a sponsored route is secured; otherwise use the least-cost feasible MPW route."
+  track_1_goal: "ZERO-CASH TAPEOUT ONLY"
+  track_2_goal: "LEAST-COST TAPEOUT ONLY"
+  tapeout_definition_ref: ssot/TAPEOUT_TARGET.yaml
+  post_tapeout_later_stages:
+    - fabrication_completion
+    - packaging
+    - silicon_bringup
+    - hybrid_camera
+    - TSIC-001-R1_STQC
+  production_soc_goal: "GTS25 Mini Secure+ full SoC"
+  first_camera_model: TSIC-001-R1
+  branch: stage1/ssot-founder-freeze-20260916
+principles:
+  - evidence_before_claim
+  - no_secret_material_in_git
+  - reversible_automation_by_default
+  - tapeout_is_current_exit
+  - camera_and_stqc_are_deferred_not_deleted
+  - funding_status_never_implied
+canonical_sources:
+  founder_decisions: ssot/FOUNDER_DECISIONS.yaml
+  tapeout_target: ssot/TAPEOUT_TARGET.yaml
+  ip_ledger: docs/ip/IP_Ledger.yaml
+  current_legacy_status: governance/GTS25_PROGRAM_STATUS.yaml
