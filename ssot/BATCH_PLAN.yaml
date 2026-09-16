@@ -1,4 +1,4 @@
-schema_version: "1.3"
+schema_version: "1.4"
 document_id: BATCH_PLAN
 status: ACTIVE
 as_of_date: "2026-09-16"
@@ -50,8 +50,18 @@ batches:
     exit: "No hidden stub/proxy/unapproved dependency in the frozen source set; hierarchy and provenance checks PASS."
   - id: B03
     name: SERIAL_PROTOCOL_AND_RTL_HARDENING
-    status: NEXT
+    status: ACTIVE
     objective: "Harden reset, serial protocol, register semantics, error handling, self-test and synthesis hygiene."
+    implementation_scope:
+      - exactly_one_write_commit_per_complete_frame
+      - invalid_opcode_containment
+      - partial_frame_abort_detection
+      - sticky_protocol_error_evidence
+      - read_handshake_use
+      - reset_mid_frame_recovery
+      - strict_lint_inventory
+    branch: b03/serial-rtl-hardening-20260916
+    pr: 3
     exit: "Lint clean or documented waivers; stable interface/register contract; malformed/abort/reset cases deterministic; no unintended latches."
   - id: B04
     name: VERIFICATION_CLOSURE
