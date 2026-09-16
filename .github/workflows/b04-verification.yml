@@ -1,0 +1,39 @@
+name: B04 Verification Closure
+
+on:
+  pull_request:
+    branches:
+      - b03/serial-rtl-hardening-20260916
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install RTL tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys
+
+      - name: Run B04 verification closure
+        run: |
+          chmod +x scripts/run_b04_verification.sh
+          chmod +x scripts/run_b03_hardening.sh
+          chmod +x scripts/run_b02_rtl_audit.sh
+          chmod +x sim/scripts/run_verilator_p1_min_selfcheck.sh
+          chmod +x sim/scripts/run_verilator_p1_min_serial_selfcheck.sh
+          scripts/run_b04_verification.sh "$GITHUB_WORKSPACE/evidence/B04_VERIFICATION_CI"
+
+      - name: Publish result
+        if: always()
+        run: |
+          if [ -f evidence/B04_VERIFICATION_CI/result.txt ]; then cat evidence/B04_VERIFICATION_CI/result.txt; fi
+          if [ -f evidence/B04_VERIFICATION_CI/burst_check.log ]; then grep -E 'B04_(BURST_CHECK|RANDOM_BOUNDARY)' evidence/B04_VERIFICATION_CI/burst_check.log || true; fi
+          if [ -f evidence/B04_VERIFICATION_CI/core_lifecycle.log ]; then grep -E 'B04_CORE_LIFECYCLE' evidence/B04_VERIFICATION_CI/core_lifecycle.log || true; fi
