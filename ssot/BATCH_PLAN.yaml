@@ -1,0 +1,97 @@
+schema_version: "1.0"
+document_id: BATCH_PLAN
+status: ACTIVE
+as_of_date: "2026-09-16"
+program: GTS25-Mini-Secure-Plus-Lite
+current_exit: TAPEOUT_ACCEPTED
+purpose: "Keep development resumable across bounded chat/AI sessions with evidence-backed handoffs."
+
+rules:
+  - "One batch should be independently reviewable and normally completed in one chat/session."
+  - "Every batch ends with Git commit(s), evidence, SSOT status update, and a handoff note."
+  - "Never rely on chat memory for canonical technical state; GitHub is the source of truth."
+  - "Do not promote PASS without reproducible evidence."
+  - "Human approval remains mandatory for spending, licence/PDK terms, public IP release, and tapeout submission."
+
+batches:
+  - id: B00
+    name: LITE_REPOSITORY_SPLIT
+    status: DONE
+    objective: "Separate Lite proof-tapeout program from the full GTS25 Mini Secure+ repository."
+    exit: "Lite repo canonical; selected RTL, SSOT and evidence migrated; old Lite PR archived."
+  - id: B01
+    name: WORKSPACE_AND_REGRESSION_BASELINE
+    status: NEXT
+    objective: "Create/verify the dedicated server workspace and replay all current P1-MIN regressions from Lite only."
+    exit: "Core and serial regressions PASS from Lite repo; tool versions and commit hashes recorded."
+  - id: B02
+    name: RTL_DEPENDENCY_AND_TAPEOUT_TOP_AUDIT
+    status: PENDING
+    objective: "Prove the tapeout top contains only required, non-stub, rights-cleared RTL and freeze dependency closure."
+    exit: "No hidden stub/proxy/unlicensed dependency; provenance and IP ledger complete."
+  - id: B03
+    name: SERIAL_PROTOCOL_AND_RTL_HARDENING
+    status: PENDING
+    objective: "Harden reset, serial protocol, register semantics, error handling, self-test and synthesis hygiene."
+    exit: "Lint clean or documented waivers; stable interface/register contract; no unintended latches."
+  - id: B04
+    name: VERIFICATION_CLOSURE
+    status: PENDING
+    objective: "Expand directed, randomized-negative, assertion/formal and reset/error-lifecycle verification."
+    exit: "Coverage/evidence supports RTL freeze with no unresolved critical defect."
+  - id: B05
+    name: GENERIC_SYNTHESIS_AND_AREA_FIT
+    status: PENDING
+    objective: "Obtain reproducible gate/FF/IO statistics and first candidate-node area estimates."
+    exit: "Area-fit report for candidate routes; P1-MIN architecture still fits lowest-cost strategy."
+  - id: B06
+    name: MPW_ROUTE_AND_FUNDING_FREEZE
+    status: PENDING_PARALLEL
+    objective: "Resolve zero-cash ChipIN/sponsor path and lowest-cost private IHP/commercial fallback using written terms."
+    exit: "One primary and one fallback route identified with cost, deadline, PDK, IP and payment terms."
+  - id: B07
+    name: PDK_SETUP_AND_TECH_MAPPED_SYNTHESIS
+    status: PENDING
+    objective: "Install/use legally authorized selected PDK and map RTL to real standard cells."
+    exit: "Technology netlist, timing constraints, mapped area and synthesis reports reproducible."
+  - id: B08
+    name: FLOORPLAN_IO_PADFRAME_AND_PDN
+    status: PENDING
+    objective: "Freeze die/core dimensions, IO/pad strategy, power domains and power distribution."
+    exit: "Provider-compatible floorplan and PDN pass early checks."
+  - id: B09
+    name: PLACEMENT_CTS_AND_ROUTING
+    status: PENDING
+    objective: "Complete placement, clock-tree synthesis, global/detailed routing and congestion repair."
+    exit: "Routed design with no blocking congestion and preliminary timing closure."
+  - id: B10
+    name: TIMING_POWER_AND_PHYSICAL_CLOSURE
+    status: PENDING
+    objective: "Close setup/hold and route-required power/integrity checks across required corners."
+    exit: "STA and applicable power/integrity requirements pass or have provider-approved waivers."
+  - id: B11
+    name: DRC_LVS_ANTENNA_DENSITY_SIGNOFF
+    status: PENDING
+    objective: "Complete route-required physical verification using accepted signoff rules/tools."
+    exit: "DRC/LVS clean; antenna/density/fill closed as required."
+  - id: B12
+    name: TAPEOUT_RELEASE_PACKAGE
+    status: PENDING
+    objective: "Freeze GDS/OASIS, netlist, constraints, reports, manifests, checksums and rights evidence."
+    exit: "G5_TAPEOUT_READY with immutable release manifest and founder review package."
+  - id: B13
+    name: MPW_SUBMISSION_AND_QUERY_CLOSURE
+    status: PENDING_HUMAN_GATE
+    objective: "Submit the approved release and close provider/foundry technical questions without untracked design drift."
+    exit: "Submission sent; all blocking questions resolved; final provider response pending/received."
+  - id: B14
+    name: TAPEOUT_ACCEPTED_AND_ARCHIVE
+    status: PENDING
+    objective: "Record formal MPW/foundry acceptance, submission reference and final design identity."
+    exit: "G6_TAPEOUT_ACCEPTED; current Lite program milestone complete."
+
+parallel_lane:
+  name: ROUTE_FUNDING_AND_LEGAL
+  starts_with: B01
+  continues_through: B06
+  work: [ChipIN_DLI_eligibility, sponsor_outreach, IHP_RFQ, commercial_fallback_quote, PDK_licence_review]
