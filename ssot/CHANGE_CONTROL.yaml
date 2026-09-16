@@ -1,0 +1,35 @@
+schema_version: "1.1"
+document_id: CHANGE_CONTROL
+status: KNOWN
+changes:
+  - id: CHG-2026-09-16-001
+    date: "2026-09-16"
+    title: "Stage-1 Founder Decision Freeze and SSOT foundation"
+    authority: Founder
+    scope: "Create canonical machine-readable program, product, silicon, compliance, funding, risk, evidence and approval controls"
+    branch: stage1/ssot-founder-freeze-20260916
+    status: APPROVED
+  - id: CHG-2026-09-16-002
+    date: "2026-09-16"
+    title: "Immediate program exit changed to tapeout only"
+    authority: Founder
+    scope: "Both zero-company-cash and least-cost tracks now stop at accepted GTS25-P1 tapeout; packaging, silicon bring-up, camera integration and STQC are deferred later phases."
+    reason: "Founder clarified that the immediate objective, even for zero/lowest-cost execution, is tapeout only."
+    impacted_interfaces:
+      - ssot/FOUNDER_DECISIONS.yaml
+      - ssot/PROGRAM.yaml
+      - ssot/P1_PROOF_ASIC.yaml
+      - ssot/FUNDING_COVERAGE.yaml
+      - ssot/RELEASE_GATES.yaml
+      - ssot/CAMERA_PRD.yaml
+      - ssot/TAPEOUT_TARGET.yaml
+      - ssot/TAPEOUT_ROUTES.yaml
+    verification_impact: "Prioritize synthesizable small P1 and route-specific signoff; FPGA/camera validation is optional for current exit unless a provider/funder requires it."
+    rollback: "Re-activate camera/STQC exit gates only by a new founder decision."
+    branch: stage1/ssot-founder-freeze-20260916
+    status: APPROVED
+change_requirements:
+  architecture: [reason, impacted_interfaces, verification_impact, rollback]
+  compliance_baseline: [reason, affected_model_or_revision, retest_assessment]
+  founder_decision: [explicit_founder_approval]
+  security_root: [human_approval, key_ceremony_plan, rollback_or_recovery_plan]
