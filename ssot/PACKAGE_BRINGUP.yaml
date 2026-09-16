@@ -1,0 +1,14 @@
+schema_version: "1.0"
+document_id: PACKAGE_BRINGUP
+status: DEFERRED_AFTER_TAPEOUT
+package: UNKNOWN
+bringup_sequence:
+  - incoming_visual_and_Xray_if_available
+  - resistance_and_short_checks
+  - controlled_power_on
+  - clock_reset_and_ID_read
+  - interface_smoke_test
+  - functional_test
+  - stress_and_temperature_characterization_if_available
+artifacts_required: [package_drawing, pinout, board_schematic, bringup_log, measured_rails, known_errata]
+production_test: DEFERRED
