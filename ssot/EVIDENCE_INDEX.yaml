@@ -1,13 +1,22 @@
-schema_version: "1.0"
+schema_version: "1.1"
 document_id: EVIDENCE_INDEX
-status: PLANNED
-legacy_evidence_root: evidence/
+status: ACTIVE
+evidence_root: evidence/
 entries:
-  - id: EV-CVA6-001
-    subject: CVA6_RV64_CPU
+  - id: EV-P1-CORE-001
+    subject: GTS25_P1_MIN_CORE
     refs:
-      - evidence/SOC-AUTO-078U_CVA6_INTERRUPTS_CAST_AB_PROBE
-      - evidence/SOC-AUTO-079_RESTART_SOC_DEVELOPMENT_20260614_131648
-      - evidence/SOC-AUTO-080_CVA6_VENDORIZE_SOURCE
-    supports: "source recovery/integration investigation only"
-    does_not_support: [synthesis_ready, soc_integrated, linux_booted, fpga_validated, tapeout_ready]
+      - evidence/STAGE2_P1_MIN_CORE_SMOKE_20260916/README.md
+    supports: "route-independent register-level P1-MIN functional regression and generic synthesis evidence"
+    does_not_support: [pdk_mapped, physical_design_closed, tapeout_ready, silicon_proven]
+  - id: EV-P1-SERIAL-001
+    subject: GTS25_P1_MIN_SERIAL_TOP
+    refs:
+      - evidence/STAGE2_P1_MIN_SERIAL_20260916/README.md
+    supports: "end-to-end low-pin-count serial frontend regression and generic synthesis evidence"
+    does_not_support: [pdk_mapped, physical_design_closed, tapeout_ready, silicon_proven]
+  - id: EV-FULLSOC-CVA6-EXT-001
+    subject: CVA6_RV64_CPU
+    external_repository: Gts25soc/GTS25-Mini-Secure-Plus
+    supports: "historical full-SoC source recovery/integration investigation only; not copied into Lite"
+    does_not_support: [included_in_lite, synthesis_ready, soc_integrated, linux_booted, fpga_validated, tapeout_ready]
