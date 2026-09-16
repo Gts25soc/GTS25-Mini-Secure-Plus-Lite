@@ -1,12 +1,25 @@
-schema_version: "1.0"
+schema_version: "1.1"
 document_id: INTERFACE_CONTRACTS
-status: PLANNED
+status: ACTIVE
 contracts:
   - id: IC-HOST-P1-001
     endpoints: [camera_host, GTS25-P1]
-    purpose: "authenticated command, policy and event evidence exchange"
-    transport: LOW_PIN_COUNT_SYNCHRONOUS_SERIAL_TARGET
-    required_properties: [versioned_protocol, bounded_messages, error_reporting, fail_safe_behavior]
+    purpose: "bounded command, policy and event-evidence exchange"
+    transport: LOW_PIN_COUNT_SYNCHRONOUS_SERIAL
+    protocol_definition: ssot/P1_MIN_SERIAL_PROTOCOL.yaml
+    status: B03_CONTROLLED_TARGET
+    required_properties:
+      - versioned_protocol
+      - bounded_fixed_length_frames
+      - deterministic_invalid_opcode_behavior
+      - deterministic_partial_frame_abort_behavior
+      - exactly_one_write_commit_per_complete_frame
+      - sticky_protocol_error_evidence
+      - fail_safe_behavior
+    nonclaims:
+      - "No link encryption in P1-MIN serial protocol."
+      - "No message authentication or anti-replay in P1-MIN serial protocol."
+      - "Electrical voltage and maximum serial clock remain TBD until pad library and STA are selected."
   - id: IC-SENSOR-HOST-001
     endpoints: [image_sensor, camera_host]
     transport: MIPI_CSI2_TARGET
@@ -15,4 +28,4 @@ contracts:
     endpoints: [camera_host, ethernet]
     transports: [RTSP_TARGET, ONVIF_TARGET, HTTPS_TARGET]
     status: DEFERRED_AFTER_TAPEOUT
-contract_rule: "No interface is considered frozen until electrical, protocol, versioning, error behavior and test vectors are documented."
+contract_rule: "No interface is considered physically frozen until electrical constraints and PDK timing are available; B03 controls digital framing and error semantics."
