@@ -1,11 +1,13 @@
-schema_version: "1.1"
+schema_version: "1.2"
 document_id: PROGRAM
 status: KNOWN
 program:
-  name: "GTS25 Mini Secure+"
+  name: "GTS25 Mini Secure+ Lite"
   company: "Techno Support Core Innovations Private Limited"
-  stage: STAGE_2_TAPEOUT_ONLY_FREEZE
-  immediate_goal: "Tape out GTS25-P1 at zero company cash if a sponsored route is secured; otherwise use the least-cost feasible MPW route."
+  repository: Gts25soc/GTS25-Mini-Secure-Plus-Lite
+  branch: main
+  stage: STAGE_2_TAPEOUT_ROUTE_AND_AREA_FIT
+  immediate_goal: "Tape out GTS25-P1-MIN at zero company cash if a sponsored route is secured; otherwise use the least-cost feasible private MPW route."
   track_1_goal: "ZERO-CASH TAPEOUT ONLY"
   track_2_goal: "LEAST-COST TAPEOUT ONLY"
   tapeout_definition_ref: ssot/TAPEOUT_TARGET.yaml
@@ -15,9 +17,10 @@ program:
     - silicon_bringup
     - hybrid_camera
     - TSIC-001-R1_STQC
-  production_soc_goal: "GTS25 Mini Secure+ full SoC"
-  first_camera_model: TSIC-001-R1
-  branch: stage1/ssot-founder-freeze-20260916
+  full_soc_program:
+    repository: Gts25soc/GTS25-Mini-Secure-Plus
+    name: "GTS25 Mini Secure+"
+    relationship: "Separate full-featured SoC development line; do not mix Lite changes back into it by default."
 principles:
   - evidence_before_claim
   - no_secret_material_in_git
@@ -25,8 +28,9 @@ principles:
   - tapeout_is_current_exit
   - camera_and_stqc_are_deferred_not_deleted
   - funding_status_never_implied
+  - selective_reuse_from_full_soc_requires_provenance
 canonical_sources:
   founder_decisions: ssot/FOUNDER_DECISIONS.yaml
   tapeout_target: ssot/TAPEOUT_TARGET.yaml
   ip_ledger: docs/ip/IP_Ledger.yaml
-  current_legacy_status: governance/GTS25_PROGRAM_STATUS.yaml
+  provenance: PROVENANCE.md
