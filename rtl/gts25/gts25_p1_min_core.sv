@@ -13,6 +13,7 @@ module gts25_p1_min_core #(
     output logic [31:0] reg_rdata_o,
     output logic        reg_ready_o,
 
+    input  logic        protocol_error_i,
     output logic        alert_o
 );
 
@@ -93,6 +94,8 @@ module gts25_p1_min_core #(
     wire wr_clear_status = reg_valid_i && reg_write_i && (reg_addr_i == A_CLEAR_STATUS);
     wire wr_selftest = reg_valid_i && reg_write_i && (reg_addr_i == A_SELFTEST_CONTROL);
 
+    // P1-MIN has a single-cycle, always-local register target. Reads are
+    // combinational; writes are consumed on the next active clock edge.
     assign reg_ready_o = reg_valid_i;
 
     assign guard_policy_we           = wr_policy_perms;
@@ -156,9 +159,15 @@ module gts25_p1_min_core #(
             A_VERSION:           reg_rdata_o = 32'h0001_0000;
             A_BUILD_ID:          reg_rdata_o = BUILD_ID;
             A_CONTROL:           reg_rdata_o = {30'd0, policy_update_window_q, global_enable_q};
-            A_POLICY_BASE:       reg_rdata_o = policy_base_shadow_q;
-            A_POLICY_LIMIT_EXCL: reg_rdata_o = policy_limit_shadow_q;
-            A_POLICY_PERMS:      reg_rdata_o = {29'd0, policy_perms_shadow_q};
+            // Read back the policy actually committed inside the guard, not
+            // merely the programming shadow. This makes rejected updates
+            // externally observable without extra status registers.
+            A_POLICY_BASE:       reg_rdata_o = guard_policy_base_q;
+            A_POLICY_LIMIT_EXCL: reg_rdata_o = guard_policy_limit_q;
+            A_POLICY_PERMS:      reg_rdata_o = {29'd0,
+                                                guard_policy_write_enable_q,
+                                                guard_policy_read_enable_q,
+                                                guard_policy_enable_q};
             A_REQUEST_ADDR:      reg_rdata_o = request_addr_q;
             A_REQUEST_CONTROL:   reg_rdata_o = {31'd0, request_write_q};
             A_RESULT_STATUS:     reg_rdata_o = {24'd0, result_reason_q, 1'b0, result_denied_q, result_allowed_q, result_valid_q};
@@ -235,6 +244,11 @@ module gts25_p1_min_core #(
                 if (reg_wdata_i[2]) sticky_status_q[2] <= 1'b0;
                 if (reg_wdata_i[3]) sticky_status_q[3] <= 1'b0;
             end
+
+            // A frontend protocol fault is security-relevant evidence and is
+            // therefore latched until software explicitly clears bit 3.
+            if (protocol_error_i)
+                sticky_status_q[3] <= 1'b1;
 
             // Deterministic structural self-test. This does not claim a
             // cryptographic KAT; it proves the control/evidence path is alive.
