@@ -1,0 +1,6 @@
+schema_version: "1.0"
+document_id: ARTIFACT_MANIFEST
+status: PLANNED
+artifacts: []
+required_fields: [artifact_id, type, path_or_uri, source_commit, generated_by, tool_version, sha256, created_utc, status, evidence_for]
+rule: "Large/generated artifacts may live outside Git, but the immutable hash and controlled reference must be recorded here."
