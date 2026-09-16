@@ -1,0 +1,23 @@
+schema_version: "1.1"
+document_id: STQC_PRODUCT_CONFIG
+status: DEFERRED
+current_program_exit_required: false
+resume_after_gate: G6_TAPEOUT_ACCEPTED
+product:
+  model: TSIC-001-R1
+  type: "5MP secure AI IP camera"
+  exact_soc: UNKNOWN
+  soc_country_of_origin: UNKNOWN
+  exact_sensor: UNKNOWN
+  firmware_version: UNKNOWN
+  firmware_hash: UNKNOWN
+  firmware_country_of_origin: UNKNOWN
+  hardware_revision: R1
+  mandatory_cloud: false
+configuration_control:
+  series_definition: UNKNOWN
+  tcf_revision: UNKNOWN
+  bom_revision: UNKNOWN
+  security_baseline_revision: UNKNOWN
+submission_rule: "When this workstream resumes, freeze exact model/BOM/firmware/security configuration before formal certification submission and track all post-freeze changes."
+current_scope_note: "STQC remains a later program target for TSIC-001-R1. No current Track-1/Track-2 tapeout exit depends on STQC application, fees, testing or certificate issuance."
