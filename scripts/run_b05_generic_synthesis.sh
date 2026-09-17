@@ -84,11 +84,13 @@ PY
 IHP_COMMIT="5e6d592e4002946a4616f798c357f0f3c06cf3b6"
 IHP_LIB_REL="ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
 IHP_LIB="$OUT/pdk/sg13g2_stdcell_typ_1p20V_25C.lib"
-IHP_LIB_MD5="8f5182c483de30937ea2cf67d124cdbe"
+IHP_LIB_MD5="d26d48fd28a86da25e19c34a9180512f"
+IHP_LIB_SHA256="7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396"
 IHP_URL="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$IHP_COMMIT/$IHP_LIB_REL"
 
 curl --fail --location --silent --show-error "$IHP_URL" -o "$IHP_LIB"
 echo "$IHP_LIB_MD5  $IHP_LIB" | md5sum -c - | tee "$OUT/ihp_lib_checksum.txt"
+echo "$IHP_LIB_SHA256  $IHP_LIB" | sha256sum -c - | tee -a "$OUT/ihp_lib_checksum.txt"
 
 # Use -noabc first so mapping is performed only once against the candidate
 # Liberty after sequential-cell mapping.
@@ -96,6 +98,7 @@ yosys -Q -l "$OUT/ihp_sg13g2_typ_synth.log" -p "
   read_verilog -sv $SRC_LIST;
   hierarchy -check -top $TOP;
   synth -top $TOP -flatten -noabc;
+  read_liberty -lib $IHP_LIB;
   dfflibmap -liberty $IHP_LIB;
   abc -liberty $IHP_LIB;
   clean;

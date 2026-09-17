@@ -40,7 +40,8 @@ candidate_reference_mapping:
   upstream_repository: IHP-GmbH/IHP-Open-PDK
   pinned_revision: 5e6d592e4002946a4616f798c357f0f3c06cf3b6
   liberty_path: ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
-  liberty_md5: 8f5182c483de30937ea2cf67d124cdbe
+  liberty_md5: d26d48fd28a86da25e19c34a9180512f
+  liberty_sha256: 7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396
   pdk_public_status: PREVIEW_EARLY_ACCESS_REFERENCE_ONLY
   metrics:
     - mapped_cell_count
