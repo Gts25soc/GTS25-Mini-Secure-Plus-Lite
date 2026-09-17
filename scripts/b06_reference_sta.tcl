@@ -26,6 +26,9 @@ with_output_to_variable rpt { report_clock_properties }
 save_report "$out/clock_properties.rpt" $rpt
 set setup_ok [check_setup]
 with_output_to_variable rpt { check_setup -verbose }
+if {[string trim $rpt] eq ""} {
+  set rpt "B06_CHECK_SETUP_NO_ISSUES\n"
+}
 save_report "$out/check_setup.rpt" $rpt
 if {!$setup_ok} {
   puts "B06_CHECK_SETUP=FAIL"
