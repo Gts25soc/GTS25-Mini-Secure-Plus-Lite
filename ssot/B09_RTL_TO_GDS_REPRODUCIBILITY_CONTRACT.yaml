@@ -1,0 +1,62 @@
+schema_version: "1.0"
+document_id: B09_RTL_TO_GDS_REPRODUCIBILITY_CONTRACT
+status: SCRATCH_PREP_ONLY
+claim_class: reference_open_pdk_reproducibility
+production_foundry_signoff: false
+
+entry_gate:
+  batch: B08
+  required_commit: bd9670d0055d1a2b96f3436e5f5a27f4a99f0d41
+  required_result: B08_REFERENCE_ROUTING_LAYOUT=PASS
+
+clean_environment:
+  os: Ubuntu 24.04 LTS
+  verilator_package: "5.020-1"
+  yosys_package: "0.33-5build2"
+  opensta_commit: 3c32e3a2c5c4f3e6c597ab727743bde746ddf2a1
+  opensta_version: "3.1.0"
+  librelane_version: "3.0.0"
+  librelane_image_digest: sha256:e177b106b4c65a7f029f510ea38ab372b4128544dcb49d4b996ff2803c451fef
+  ihp_pdk_revision: 5e6d592e4002946a4616f798c357f0f3c06cf3b6
+  ihp_liberty_sha256: 7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396
+
+replay_chain:
+  - B01_BASELINE
+  - B06_REFERENCE_STA_WITH_B02_B03_B04_B05_REPLAY
+  - B08_REFERENCE_ROUTING_LAYOUT_WITH_B07_REPLAY
+
+normalized_gds_sha256:
+  preseal: ec013612a33ffb79864786c94881c88f054bd909e314faf19434fb13973ae6ee
+  sealed: 6dfee8d25eeb92aa3458166877e8dbce179135a67558096e56ec9d8de856104f
+  final: d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca
+  normalization: "Zero only BGNLIB and BGNSTR timestamp payloads before SHA-256."
+  raw_gds_hash_policy: record_only_not_identity_gate
+
+reference_report_sha256:
+  route_metrics_summary_json: 1c5cea078ac373fd3c6cd68ccf068a7b8c6eef9462b74ca65908c90932f958f8
+  density_json: 2758b906fc3aee1932906d7efd06700142db73435a68e8b00115db7b7dd5a190
+  klayout_drc_json: 16a4c1bd56dba2a84bd60ec6feef11855c30202dcf2e79356d38e886277702ff
+  antenna_json: f01ff77f960de1c363eb3a998c11a91fb7eda97e9524c646fab097e066294e8e
+  magic_drc_classification_json: a1b407f02815dd0444feb17665458de624d785fd79c8943517f48ad0ca0395c6
+  magic_overlap_classification_json: 4ad4886f06eb4b5012587cbef863137a9cb4cfde2ee184103d99637436e5df7d
+  postroute_timing_summary_rpt: ae72f04f2549fe70cf79c5978d5392806f400dd1664c3192907a9e40dcf78394
+
+acceptance:
+  b01_result: PASS
+  b06_result: PASS
+  b08_result: PASS
+  normalized_preseal_gds_identity: PASS
+  normalized_sealed_gds_identity: PASS
+  normalized_final_gds_identity: PASS
+  deterministic_report_hashes: PASS
+  final_klayout_density_errors: 0
+  final_klayout_drc_errors: 0
+  final_klayout_antenna_errors: 0
+  final_lvs: UNIQUE_MATCH
+  magic_core_intersections: 0
+
+notes:
+  - "Raw GDS hashes are expected to vary because standard GDS BGNLIB/BGNSTR date records vary by generation time."
+  - "Normalized GDS identity does not waive any DRC/LVS/antenna requirement."
+  - "All B09 results remain reference/open-PDK evidence; IHP open PDK is preview-only and not production signoff."
+  - "B09 must run from a clean checkout on CI before DONE."

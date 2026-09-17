@@ -127,10 +127,14 @@ batches:
       magic_drc_bounded_noncore: 2140
       magic_illegal_overlap_bounded_noncore: 7682
       magic_core_intersections: 0
+      commit: bd9670d0055d1a2b96f3436e5f5a27f4a99f0d41
+      ci_run: 35216381756
+      ci: PASS
+      artifact_retention: QUOTA_BLOCKED_NON_GATING
     exit: "Routed reference layout and available open-PDK physical checks are reproducible with violations closed or explicitly bounded."
   - id: B09
     name: RTL_TO_GDS_REPRODUCIBILITY
-    status: PENDING
+    status: ACTIVE
     objective: "Replay the frozen RTL-to-GDS reference flow from a clean environment with pinned tools and collateral."
     exit: "Clean replay reproduces the release artifacts, reports and identities."
   - id: B10
