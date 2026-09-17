@@ -20,3 +20,12 @@ entries:
     external_repository: Gts25soc/GTS25-Mini-Secure-Plus
     supports: "historical full-SoC source recovery/integration investigation only; not copied into Lite"
     does_not_support: [included_in_lite, synthesis_ready, soc_integrated, linux_booted, fpga_validated, tapeout_ready]
+
+  - id: EV-B10-PROVENANCE-001
+    subject: GTS25_P1_MIN_RELEASE_PROVENANCE
+    refs:
+      - evidence/B10_PROVENANCE_SBOM_RELEASE/result.txt
+      - evidence/B10_PROVENANCE_SBOM_RELEASE/provenance_manifest.json
+      - evidence/B10_PROVENANCE_SBOM_RELEASE/bom.cdx.json
+    supports: "source provenance, license inventory, tool/PDK identities, tracked-file hashes, CycloneDX BOM and known limitations"
+    does_not_support: [production_foundry_signoff, provider_rights_confirmed, tapeout_authorized, silicon_proven]

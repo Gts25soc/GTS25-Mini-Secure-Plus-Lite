@@ -1,6 +1,26 @@
 schema_version: "1.0"
 document_id: ARTIFACT_MANIFEST
-status: PLANNED
-artifacts: []
+status: ACTIVE
+artifacts:
+  - artifact_id: B10-CYCLONEDX-SBOM
+    type: sbom
+    path_or_uri: evidence/B10_PROVENANCE_SBOM_RELEASE/bom.cdx.json
+    source_commit: B10_BRANCH_HEAD
+    generated_by: scripts/run_b10_provenance_release_evidence.py
+    tool_version: internal-v1
+    sha256: GENERATED_IN_EVIDENCE_SHA256
+    created_utc: GENERATED_AT_RUN
+    status: REGENERATABLE
+    evidence_for: B10
+  - artifact_id: B10-PROVENANCE-MANIFEST
+    type: provenance
+    path_or_uri: evidence/B10_PROVENANCE_SBOM_RELEASE/provenance_manifest.json
+    source_commit: B10_BRANCH_HEAD
+    generated_by: scripts/run_b10_provenance_release_evidence.py
+    tool_version: internal-v1
+    sha256: GENERATED_IN_EVIDENCE_SHA256
+    created_utc: GENERATED_AT_RUN
+    status: REGENERATABLE
+    evidence_for: B10
 required_fields: [artifact_id, type, path_or_uri, source_commit, generated_by, tool_version, sha256, created_utc, status, evidence_for]
 rule: "Large/generated artifacts may live outside Git, but the immutable hash and controlled reference must be recorded here."

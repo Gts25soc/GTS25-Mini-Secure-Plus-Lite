@@ -1,0 +1,11 @@
+{
+  "docker": "Docker version 29.6.1, build 8900f1d",
+  "git": "git version 2.43.0",
+  "ihp_pdk_revision": "5e6d592e4002946a4616f798c357f0f3c06cf3b6",
+  "librelane": "3.0.0",
+  "opensta_commit": "3c32e3a2c5c4f3e6c597ab727743bde746ddf2a1",
+  "opensta_version": "3.1.0",
+  "python": "3.12.3",
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+}

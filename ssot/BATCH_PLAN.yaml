@@ -139,7 +139,7 @@ batches:
     exit: "Clean replay reproduces the release artifacts, reports and identities."
   - id: B10
     name: PROVENANCE_SBOM_AND_RELEASE_EVIDENCE
-    status: PENDING
+    status: ACTIVE
     objective: "Freeze source/IP provenance, licences, SBOM, tool/PDK identities, hashes, evidence index and known limitations."
     exit: "Release evidence is complete, hash-addressed and independently reviewable."
   - id: B11

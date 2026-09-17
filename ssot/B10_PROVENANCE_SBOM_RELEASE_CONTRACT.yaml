@@ -1,0 +1,33 @@
+schema_version: "1.0"
+document_id: B10_PROVENANCE_SBOM_RELEASE_EVIDENCE
+status: ACTIVE
+claim_class: reference_open_pdk_release_evidence
+production_foundry_signoff: false
+
+entry_gate:
+  batch: B09
+  required_result: B09_RTL_TO_GDS_REPRODUCIBILITY=PASS
+
+required_outputs:
+  - evidence/B10_PROVENANCE_SBOM_RELEASE/provenance_manifest.json
+  - evidence/B10_PROVENANCE_SBOM_RELEASE/bom.cdx.json
+  - evidence/B10_PROVENANCE_SBOM_RELEASE/toolchain_manifest.json
+  - evidence/B10_PROVENANCE_SBOM_RELEASE/license_inventory.json
+  - evidence/B10_PROVENANCE_SBOM_RELEASE/tracked_file_sha256.txt
+  - evidence/B10_PROVENANCE_SBOM_RELEASE/known_limitations.md
+  - evidence/B10_PROVENANCE_SBOM_RELEASE/result.txt
+
+acceptance:
+  source_commit_recorded: true
+  tracked_source_hashes_complete: true
+  ip_ledger_included: true
+  third_party_licenses_classified: true
+  tool_and_pdk_identities_recorded: true
+  cyclonedx_bom_generated: true
+  evidence_index_updated: true
+  artifact_manifest_updated: true
+
+limitations:
+  - "Reference/open-PDK evidence only; not production foundry signoff."
+  - "IHP open SG13G2 collateral remains preview/reference collateral for this program."
+  - "Provider-restricted collateral, commercial rights and final tapeout authorization remain B12/B13."

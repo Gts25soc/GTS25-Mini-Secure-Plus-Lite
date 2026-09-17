@@ -1,0 +1,17 @@
+[
+  {
+    "path": "third_party/ihp_librelane_template/LICENSE",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "classification": "Apache-2.0"
+  },
+  {
+    "path": "third_party/ihp_reference_overrides/LICENSE",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "classification": "Apache-2.0"
+  },
+  {
+    "scope": "rtl/gts25",
+    "classification": "PROPRIETARY_TSCI",
+    "basis": "docs/ip/IP_Ledger.yaml"
+  }
+]
