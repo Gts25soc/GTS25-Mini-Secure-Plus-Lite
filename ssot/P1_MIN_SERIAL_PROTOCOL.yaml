@@ -1,7 +1,7 @@
 schema_version: "1.0"
 document_id: P1_MIN_SERIAL_PROTOCOL
 status: B03_CONTROLLED_TARGET
-as_of_date: "2026-09-16"
+as_of_date: "2026-09-17"
 chip: GTS25-P1
 variant: P1-MIN
 
@@ -11,7 +11,9 @@ physical_contract:
   bit_order: MSB_FIRST
   sample_input_on: RISING_EDGE
   sample_output_after: RISING_EDGE
-  serial_clock_max_hz: TBD_AFTER_PDK_STA
+  serial_clock_max_hz: TBD_AFTER_PHYSICAL_AND_PROVIDER_STA
+  serial_clock_reference_core_ceiling_hz: 268149498
+  serial_clock_reference_method: "B06 OpenSTA core-only public IHP SG13G2 typ_1p20V_25C; 3.729263 ns derived minimum period; excludes pad/package/board/CTS/parasitics/production corners"
   io_voltage: TBD_AFTER_PAD_LIBRARY_SELECTION
 
 frame:

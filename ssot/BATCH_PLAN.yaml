@@ -1,7 +1,7 @@
-schema_version: "1.4"
+schema_version: "1.5"
 document_id: BATCH_PLAN
 status: ACTIVE
-as_of_date: "2026-09-16"
+as_of_date: "2026-09-17"
 program: GTS25-Mini-Secure-Plus-Lite
 current_exit: TAPEOUT_ACCEPTED
 purpose: "Keep development resumable across bounded chat/AI sessions with evidence-backed handoffs."
@@ -50,7 +50,7 @@ batches:
     exit: "No hidden stub/proxy/unapproved dependency in the frozen source set; hierarchy and provenance checks PASS."
   - id: B03
     name: SERIAL_PROTOCOL_AND_RTL_HARDENING
-    status: ACTIVE
+    status: DONE
     objective: "Harden reset, serial protocol, register semantics, error handling, self-test and synthesis hygiene."
     implementation_scope:
       - exactly_one_write_commit_per_complete_frame
@@ -65,62 +65,59 @@ batches:
     exit: "Lint clean or documented waivers; stable interface/register contract; malformed/abort/reset cases deterministic; no unintended latches."
   - id: B04
     name: VERIFICATION_CLOSURE
-    status: PENDING
+    status: DONE
     objective: "Expand directed, randomized-negative, assertion/formal and reset/error-lifecycle verification."
     exit: "Coverage/evidence supports RTL freeze with no unresolved critical defect."
   - id: B05
     name: GENERIC_SYNTHESIS_AND_AREA_FIT
-    status: PENDING
-    objective: "Obtain reproducible gate/FF/IO statistics and first candidate-node area estimates."
-    exit: "Area-fit report for candidate routes; P1-MIN architecture still fits lowest-cost strategy."
+    status: DONE
+    objective: "Reproducible generic synthesis and public IHP SG13G2 reference mapping/area evidence."
+    progress:
+      commit: d918b95291e3890602813d8fbc7982284e58fd5e
+      mapped_cells: 1946
+      reference_standard_cell_area_um2: 37352.5614
+      unresolved_mapped_cell_types: 0
+      ci: PASS
+    exit: "B04 replay, generic synthesis, pinned-Liberty mapping, area and evidence digest PASS."
   - id: B06
-    name: MPW_ROUTE_AND_FUNDING_FREEZE
-    status: PENDING_PARALLEL
-    objective: "Resolve zero-cash ChipIN/sponsor path and lowest-cost private IHP/commercial fallback using written terms."
-    exit: "One primary and one fallback route identified with cost, deadline, PDK, IP and payment terms."
+    name: REFERENCE_STA_AND_CONSTRAINT_FREEZE
+    status: ACTIVE
+    objective: "Freeze reproducible core timing constraints and characterize public/open-PDK reference setup/hold timing."
+    exit: "OpenSTA links cleanly, timing coverage audit passes, reference setup/hold reports and derived internal timing ceiling are reproducible."
   - id: B07
-    name: PDK_SETUP_AND_TECH_MAPPED_SYNTHESIS
+    name: REFERENCE_PHYSICAL_IMPLEMENTATION
     status: PENDING
-    objective: "Install/use legally authorized selected PDK and map RTL to real standard cells."
-    exit: "Technology netlist, timing constraints, mapped area and synthesis reports reproducible."
+    objective: "Run public/open-PDK floorplan, IO/pin planning, PDN, placement and CTS with reproducible configuration."
+    exit: "Placed/clocked reference design has no blocking floorplan, PDN, placement or congestion defect."
   - id: B08
-    name: FLOORPLAN_IO_PADFRAME_AND_PDN
+    name: REFERENCE_ROUTING_AND_LAYOUT_VERIFICATION
     status: PENDING
-    objective: "Freeze die/core dimensions, IO/pad strategy, power domains and power distribution."
-    exit: "Provider-compatible floorplan and PDN pass early checks."
+    objective: "Complete public/open-PDK global/detailed routing, GDS generation and available reference DRC/LVS/antenna checks."
+    exit: "Routed reference layout and available open-PDK physical checks are reproducible with violations closed or explicitly bounded."
   - id: B09
-    name: PLACEMENT_CTS_AND_ROUTING
+    name: RTL_TO_GDS_REPRODUCIBILITY
     status: PENDING
-    objective: "Complete placement, clock-tree synthesis, global/detailed routing and congestion repair."
-    exit: "Routed design with no blocking congestion and preliminary timing closure."
+    objective: "Replay the frozen RTL-to-GDS reference flow from a clean environment with pinned tools and collateral."
+    exit: "Clean replay reproduces the release artifacts, reports and identities."
   - id: B10
-    name: TIMING_POWER_AND_PHYSICAL_CLOSURE
+    name: PROVENANCE_SBOM_AND_RELEASE_EVIDENCE
     status: PENDING
-    objective: "Close setup/hold and route-required power/integrity checks across required corners."
-    exit: "STA and applicable power/integrity requirements pass or have provider-approved waivers."
+    objective: "Freeze source/IP provenance, licences, SBOM, tool/PDK identities, hashes, evidence index and known limitations."
+    exit: "Release evidence is complete, hash-addressed and independently reviewable."
   - id: B11
-    name: DRC_LVS_ANTENNA_DENSITY_SIGNOFF
+    name: PRE_PROVIDER_RELEASE_CANDIDATE
     status: PENDING
-    objective: "Complete route-required physical verification using accepted signoff rules/tools."
-    exit: "DRC/LVS clean; antenna/density/fill closed as required."
+    objective: "Freeze the complete public/open engineering release candidate before any restricted provider gate."
+    exit: "Reference RTL-to-GDS evidence package is frozen and reproducible; no claim of production/foundry signoff is made."
   - id: B12
-    name: TAPEOUT_RELEASE_PACKAGE
-    status: PENDING
-    objective: "Freeze GDS/OASIS, netlist, constraints, reports, manifests, checksums and rights evidence."
-    exit: "G5_TAPEOUT_READY with immutable release manifest and founder review package."
-  - id: B13
-    name: MPW_SUBMISSION_AND_QUERY_CLOSURE
+    name: PROVIDER_LEGAL_COMMERCIAL_GATE
     status: PENDING_HUMAN_GATE
-    objective: "Submit the approved release and close provider/foundry technical questions without untracked design drift."
-    exit: "Submission sent; all blocking questions resolved; final provider response pending/received."
-  - id: B14
-    name: TAPEOUT_ACCEPTED_AND_ARCHIVE
-    status: PENDING
-    objective: "Record formal MPW/foundry acceptance, submission reference and final design identity."
-    exit: "G6_TAPEOUT_ACCEPTED; current Lite program milestone complete."
+    objective: "Complete NDA/licence acceptance, restricted production PDK/account access, quotation/slot, contracts, signatures and required payment."
+    exit: "Authorized provider collateral and commercial/legal permission to perform final production checks are available."
+  - id: B13
+    name: FINAL_PRODUCTION_TAPEOUT_GATE
+    status: PENDING_HUMAN_GATE
+    objective: "Rerun provider-required production checks, freeze final GDS/OASIS, obtain company authorization and submit to the provider/foundry."
+    exit: "Final submission is explicitly authorized and sent; provider reference/acceptance state is recorded."
 
-parallel_lane:
-  name: ROUTE_FUNDING_AND_LEGAL
-  starts_with: B01
-  continues_through: B06
-  work: [ChipIN_DLI_eligibility, sponsor_outreach, IHP_RFQ, commercial_fallback_quote, PDK_licence_review]
+human_gate_rule: "B01-B11 are engineering execution. NDA/licence, restricted provider/production-PDK access, commercial commitment/payment and final tapeout authorization/submission are confined to B12-B13."

@@ -1,0 +1,84 @@
+name: B06 Reference STA
+
+on:
+  push:
+    branches:
+      - b06/reference-sta-20260917
+  pull_request:
+    paths:
+      - 'rtl/**'
+      - 'sim/**'
+      - 'formal/**'
+      - 'constraints/**'
+      - 'scripts/**'
+      - 'ssot/**'
+      - '.github/workflows/b06-reference-sta.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-sta:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install host verification and synthesis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys curl jq
+
+      - name: Build pinned OpenSTA image
+        run: |
+          git clone https://github.com/parallaxsw/OpenSTA.git /tmp/OpenSTA
+          cd /tmp/OpenSTA
+          git checkout 3c32e3a2c5c4f3e6c597ab727743bde746ddf2a1
+          docker build -f Dockerfile.ubuntu24.04 -t gts25/opensta:3c32e3a2 .
+          docker run --rm gts25/opensta:3c32e3a2 -version
+
+      - name: Run B06 reference STA
+        run: |
+          chmod +x scripts/run_b02_rtl_audit.sh
+          chmod +x scripts/run_b03_hardening.sh
+          chmod +x scripts/run_b04_verification.sh
+          chmod +x scripts/run_b05_generic_synthesis.sh
+          chmod +x scripts/run_b06_reference_sta.sh
+          chmod +x sim/scripts/run_verilator_p1_min_selfcheck.sh
+          chmod +x sim/scripts/run_verilator_p1_min_serial_selfcheck.sh
+          scripts/run_b06_reference_sta.sh "$GITHUB_WORKSPACE/evidence/B06_REFERENCE_STA_CI"
+      - name: Verify and publish B06 evidence digest
+        if: always()
+        run: |
+          set -euo pipefail
+          out=evidence/B06_REFERENCE_STA_CI
+          for f in result.txt timing_metrics.json tool_versions.txt source_sha256.txt check_setup.rpt setup_paths.rpt hold_paths.rpt timing_violators.rpt; do
+            test -s "$out/$f"
+          done
+          grep -q 'B06_REFERENCE_STA=PASS' "$out/result.txt"
+          grep -q 'B05_ENTRY_GATE=PASS' "$out/result.txt"
+          find "$out" -type f ! -name evidence_sha256.txt -print0 | sort -z | xargs -0 sha256sum > "$out/evidence_sha256.txt"
+          {
+            echo '## B06 reference STA evidence'
+            cat "$out/result.txt"
+            echo '### Timing metrics'
+            cat "$out/timing_metrics.json"
+            echo '### Tool identity'
+            cat "$out/tool_versions.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload B06 evidence
+        id: b06_artifact_upload
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: B06_REFERENCE_STA_CI
+          path: evidence/B06_REFERENCE_STA_CI
+          if-no-files-found: error
+          retention-days: 30
+      - name: Record artifact retention outcome
+        if: always()
+        run: |
+          echo "ARTIFACT_UPLOAD_OUTCOME=${{ steps.b06_artifact_upload.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,66 @@
+schema_version: "1.0"
+document_id: B06_REFERENCE_STA_CONTRACT
+status: ACTIVE
+as_of_date: "2026-09-17"
+program: GTS25-Mini-Secure-Plus-Lite
+batch: B06
+objective: "Characterize reproducible core timing with the pinned public IHP SG13G2 Liberty and OpenSTA without making production-signoff claims."
+
+entry_gate:
+  required_batch: B05
+  required_result: B05_GENERIC_SYNTHESIS_AND_AREA_FIT=PASS
+  required_commit: d918b95291e3890602813d8fbc7982284e58fd5e
+
+analysis_top: gts25_p1_min_serial_top
+clock_port: serial_clock_i
+clock_limit_source: "ssot/P1_MIN_SERIAL_PROTOCOL.yaml serial_clock_max_hz=TBD_AFTER_PDK_STA"
+
+reference_library:
+  provider: IHP
+  technology: SG13G2
+  corner: typ_1p20V_25C
+  pdk_revision: 5e6d592e4002946a4616f798c357f0f3c06cf3b6
+  liberty_sha256: 7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396
+  claim_class: reference_open_pdk_only
+timing_engine:
+  tool: OpenSTA
+  upstream: parallaxsw/OpenSTA
+  pinned_revision: 3c32e3a2c5c4f3e6c597ab727743bde746ddf2a1
+
+constraint_policy:
+  mode: CORE_REFERENCE_CHARACTERIZATION
+  reference_clock_period_ns: 100.0
+  input_delay_ns: 0.0
+  output_delay_ns: 0.0
+  reset_policy: "Asynchronous reset paths are excluded from synchronous setup/hold path closure; recovery/removal remain reportable library checks where modeled."
+  io_interpretation: "Zero I/O budget is a core-only characterization assumption, not a board/pad interface guarantee."
+  no_false_or_multicycle_paths: "Do not add timing exceptions unless justified by frozen RTL semantics."
+
+required_reports:
+  - check_setup_verbose
+  - max_setup_paths
+  - min_hold_paths
+  - unconstrained_paths
+  - worst_setup_slack
+  - worst_hold_slack
+  - timing_check_summary
+  - tool_and_source_hashes
+pass_criteria:
+  - B05 replay passes on the exact B06 source commit
+  - mapped netlist links cleanly in OpenSTA with the pinned Liberty
+  - all non-reset top-level data ports receive explicit timing constraints
+  - check_setup reports no missing clock/input/output delay or unconstrained-endpoint warning
+  - setup and hold path reports are generated deterministically
+  - reference minimum passing clock period and derived frequency are recorded with method and assumptions
+  - evidence records exact Git, OpenSTA, Liberty and source identities
+
+explicit_exclusions:
+  - IO pad and package timing
+  - extracted interconnect parasitics
+  - clock-tree insertion/skew
+  - on-chip variation and production corners not present in public collateral
+  - production PDK qualification
+  - final serial-interface frequency guarantee
+  - foundry signoff or tapeout readiness
+
+exit_statement: "B06 passes only as a reproducible open-PDK/reference core STA characterization. B07 may then begin reference physical implementation."
