@@ -45,9 +45,13 @@ final_layout_acceptance:
 magic_diagnostics:
   magic_drc_markers: 2140
   magic_drc_core_intersections: 0
-  illegal_overlap_markers: 7682
-  illegal_overlap_core_intersections: 0
-  policy: bounded_non_core_pad_seal_fill_hierarchy_diagnostics
+  magic_drc_policy: bounded_non_core_pad_seal_fill_hierarchy_diagnostics
+  illegal_overlap_markers: 0
+  illegal_overlap_required_zero: true
+  extraction_mode: def_lef_with_generated_no_obs_extraction_views
+  routing_and_foundry_lefs_unchanged: true
+  extraction_lef_macro_pin_counts_preserved: true
+  lvs_unique_match_required_after_extraction: true
 
 magic_drc_allowed_rule_counts:
   "Diffusion spacing to seal diffusion < 4.87um (Seal.b - pSD.c1)": 1420
@@ -57,8 +61,9 @@ magic_drc_allowed_rule_counts:
 
 reference_limitations:
   - IHP open SG13G2 collateral is preview/open-PDK, not production signoff collateral.
-  - Magic DRC/overlap diagnostics are not waived silently; exact counts and zero core intersection are evidence-gated.
-  - KLayout DRC, density, antenna, and final-GDS LVS are the clean reference layout gates.
+  - Magic DRC diagnostics are not waived silently; exact non-core counts and zero core intersection are evidence-gated.
+  - Magic DEF/LEF extraction uses generated extraction-only LEF views with routing OBS removed while preserving macros/PINs; illegal-overlap feedback must be zero and LVS must still match uniquely.
+  - KLayout DRC, density, antenna, and final-GDS LVS remain clean reference layout gates.
   - IR-drop is reference-only because explicit package/VSRC source-location files are not yet available.
   - Provider production collateral and foundry signoff remain B12/B13 human/provider gates.
 
@@ -66,5 +71,6 @@ exit:
   result: PASS
   statement: >-
     Reference routing, three-corner post-route timing, final seal/fill, KLayout
-    DRC/density/antenna, and final-GDS LVS are closed; Magic-only non-core
-    diagnostics are explicitly bounded and retained as evidence.
+    DRC/density/antenna, and final-GDS LVS are closed; Magic DRC non-core
+    diagnostics remain explicitly bounded, while Magic extraction obstruction
+    overlaps are eliminated with extraction-only LEF views and LVS remains unique.

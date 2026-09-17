@@ -125,7 +125,9 @@ batches:
       final_klayout_antenna_errors: 0
       final_lvs: UNIQUE_MATCH
       magic_drc_bounded_noncore: 2140
-      magic_illegal_overlap_bounded_noncore: 7682
+      magic_illegal_overlap_markers: 0
+      magic_extraction_mode: DEF_LEF_GENERATED_NO_OBS_VIEWS
+      magic_extraction_lvs: UNIQUE_MATCH
       magic_core_intersections: 0
     exit: "Routed reference layout and available open-PDK physical checks are reproducible with violations closed or explicitly bounded."
   - id: B09
