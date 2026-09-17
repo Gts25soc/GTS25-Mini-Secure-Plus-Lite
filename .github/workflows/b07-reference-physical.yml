@@ -1,0 +1,90 @@
+name: B07 Reference Physical Implementation
+
+on:
+  push:
+    branches:
+      - b07/reference-physical-implementation-20260917
+  pull_request:
+    paths:
+      - 'rtl/**'
+      - 'physical/b07/**'
+      - 'scripts/run_b07_reference_physical.sh'
+      - 'ssot/**'
+      - 'third_party/ihp_librelane_template/**'
+      - '.github/workflows/b07-reference-physical.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-physical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned LibreLane
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install 'librelane==3.0.0'
+          python -m librelane --version
+          ciel --version
+
+      - name: Enable pinned IHP reference PDK
+        env:
+          PDK_ROOT: ${{ runner.temp }}/pdk
+        run: |
+          mkdir -p "$PDK_ROOT"
+          ciel enable 5e6d592e4002946a4616f798c357f0f3c06cf3b6 \
+            --pdk-root "$PDK_ROOT" \
+            --pdk-family ihp-sg13g2
+          readlink "$PDK_ROOT/ihp-sg13g2"
+
+      - name: Run B07 reference physical gate
+        env:
+          B07_LIBRELANE_BIN: librelane
+          B07_PDK_ROOT: ${{ runner.temp }}/pdk
+          B07_JOBS: '4'
+        run: |
+          chmod +x scripts/run_b07_reference_physical.sh
+          scripts/run_b07_reference_physical.sh \
+            "$GITHUB_WORKSPACE/evidence/B07_REFERENCE_PHYSICAL_CI"
+      - name: Publish B07 evidence digest
+        if: always()
+        run: |
+          set -euo pipefail
+          out=evidence/B07_REFERENCE_PHYSICAL_CI
+          for f in result.txt metrics_summary.json tool_versions.txt source_sha256.txt evidence_sha256.txt postcts_checks.rpt; do
+            test -s "$out/$f"
+          done
+          grep -q 'B07_REFERENCE_PHYSICAL_IMPLEMENTATION=PASS' "$out/result.txt"
+          {
+            echo '## B07 reference physical gate'
+            cat "$out/result.txt"
+            echo '### Metrics'
+            cat "$out/metrics_summary.json"
+            echo '### Toolchain'
+            cat "$out/tool_versions.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload B07 bounded evidence
+        id: b07_artifact_upload
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: B07_REFERENCE_PHYSICAL_CI
+          path: evidence/B07_REFERENCE_PHYSICAL_CI
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Record artifact retention outcome
+        if: always()
+        run: |
+          echo "ARTIFACT_UPLOAD_OUTCOME=${{ steps.b07_artifact_upload.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"

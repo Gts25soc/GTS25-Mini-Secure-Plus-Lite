@@ -1,0 +1,66 @@
+meta:
+  version: 3
+  flow: Chip
+
+DESIGN_NAME: gts25_p1_min_ref_chip_top
+VERILOG_FILES:
+  - dir::gts25_p1_min_ref_chip_top.sv
+  - dir::../../rtl/gts25/gts25_axi_burst_check.sv
+  - dir::../../rtl/gts25/gts25_axi_burst_guard.sv
+  - dir::../../rtl/gts25/gts25_p1_min_core.sv
+  - dir::../../rtl/gts25/gts25_p1_min_serial_frontend.sv
+  - dir::../../rtl/gts25/gts25_p1_min_serial_top.sv
+VERILOG_DEFINES: [FUNCTIONAL]
+
+PNR_SDC_FILE: dir::gts25_p1_min_ref_chip.sdc
+SIGNOFF_SDC_FILE: dir::gts25_p1_min_ref_chip.sdc
+FALLBACK_SDC: dir::gts25_p1_min_ref_chip.sdc
+
+CLOCK_PORT: serial_clock_PAD
+CLOCK_NET: u_pad_clk/p2c
+CLOCK_PERIOD: 100.0
+
+VDD_NETS: [VDD]
+GND_NETS: [VSS]
+FP_SIZING: absolute
+DIE_AREA: [0, 0, 1000, 1000]
+CORE_AREA: [340, 340, 660, 660]
+PL_TARGET_DENSITY_PCT: 50
+
+PAD_SOUTH:
+  - u_pad_clk
+  - u_pad_reset_n
+  - u_pad_cs_n
+PAD_WEST:
+  - u_pad_data_i
+  - u_pad_data_o
+  - u_pad_alert
+PAD_NORTH:
+  - u_pad_vdd
+  - u_pad_vss
+PAD_EAST:
+  - u_pad_iovdd
+  - u_pad_iovss
+
+PDN_CORE_RING: true
+PDN_CORE_RING_CONNECT_TO_PADS: true
+PDN_ENABLE_PINS: false
+PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+
+PAD_BONDPAD_NAME: bondpad_70x70_novias
+EXTRA_GDS:
+  - dir::../../third_party/ihp_librelane_template/bondpad_70x70_novias/gds/bondpad_70x70_novias.gds
+EXTRA_LEFS:
+  - dir::../../third_party/ihp_librelane_template/bondpad_70x70_novias/lef/bondpad_70x70_novias.lef
+IGNORE_DISCONNECTED_MODULES:
+  - bondpad_70x70_novias
+
+PDN_CORE_RING_VWIDTH: 15
+PDN_CORE_RING_HWIDTH: 15
+PDN_CORE_RING_VSPACING: 5
+PDN_CORE_RING_HSPACING: 5
+MAGIC_EXT_UNIQUE: notopports
+
+# B07 CTS closure: keep each clock leaf at or below the IHP-reported fanout limit.
+MAX_FANOUT_CONSTRAINT: 8
+CTS_SINK_CLUSTERING_SIZE: 8

@@ -1,0 +1,65 @@
+schema_version: "1.0"
+document_id: B07_REFERENCE_PHYSICAL_CONTRACT
+status: DONE
+as_of_date: "2026-09-17"
+program: GTS25-Mini-Secure-Plus-Lite
+batch: B07
+objective: "Prove a reproducible public/open-PDK full-chip floorplan, pad ring, PDN, placement, CTS and post-CTS typical-corner timing implementation without making routing or production-signoff claims."
+
+entry_gate:
+  batch: B06
+  required_commit: fe41d1c46403f513390d45e784e8ef53e9f2eb1b
+  required_state: PASS
+
+toolchain:
+  librelane_version: "3.0.0"
+  librelane_image: "ghcr.io/librelane/librelane:3.0.0"
+  pdk: ihp-sg13g2
+  pdk_revision: 5e6d592e4002946a4616f798c357f0f3c06cf3b6
+  pdk_status: PUBLIC_PREVIEW_REFERENCE_ONLY
+  stop_step: OpenROAD.STAMidPNR-2
+reference_geometry:
+  die_um: [1000, 1000]
+  requested_core_um: [340, 340, 660, 660]
+  clock_period_ns: 100.0
+  pad_count:
+    signal_inputs: 4
+    signal_outputs: 2
+    power: 4
+  cts_sink_clustering_size: 8
+  max_fanout_constraint: 8
+
+pass_criteria:
+  - LibreLane Chip flow reaches OpenROAD.STAMidPNR-2 with zero process error
+  - pad ring and public bondpad collateral place successfully
+  - VDD and VSS power-grid violation counts are zero
+  - detailed-placement violation count is zero
+  - typical-corner setup WNS/TNS and hold WNS/TNS are zero
+  - typical-corner max slew, max capacitance and max fanout violation counts are zero
+  - typical-corner worst setup and hold slack are positive
+  - standard-cell core utilization does not exceed 65 percent
+  - only expected floating top-level power rails are reported by post-GPL repair
+bounded_warnings:
+  - id: PDN-0110
+    acceptance: "At most one reported ring-via insertion warning is permitted only when both VDD/VSS grid-error reports are empty and the power-grid violation counters are zero."
+  - id: RSZ-0020
+    acceptance: "The only floating nets may be the intentionally top-level physical power rails IOVDD, IOVSS, VDD and VSS."
+  - id: PAD-0033
+    acceptance: "Top-level physical power terminals may be created by the pad-ring step after logical synthesis hides USE_POWER_PINS."
+  - id: IFP-0028
+    acceptance: "Core coordinates may be snapped to the legal CoreSite grid."
+
+explicit_exclusions:
+  - global routing
+  - detailed routing
+  - routed congestion closure
+  - extraction and post-route parasitics
+  - post-route multi-corner timing closure
+  - antenna closure
+  - density/fill closure
+  - GDS streamout
+  - DRC and LVS closure
+  - production PDK or foundry signoff
+  - tapeout readiness
+
+next_batch: B08_REFERENCE_ROUTING_AND_LAYOUT_VERIFICATION
