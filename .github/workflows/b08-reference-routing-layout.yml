@@ -1,0 +1,97 @@
+name: B08 Reference Routing and Layout Verification
+
+on:
+  push:
+    branches:
+      - b08/reference-routing-layout-verification-20260917
+  pull_request:
+    paths:
+      - 'rtl/**'
+      - 'physical/b07/**'
+      - 'scripts/run_b07_reference_physical.sh'
+      - 'scripts/run_b08_reference_routing_layout.sh'
+      - 'scripts/b08_*.py'
+      - 'ssot/**'
+      - 'third_party/ihp_librelane_template/**'
+      - 'third_party/ihp_reference_overrides/**'
+      - '.github/workflows/b08-reference-routing-layout.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-routing-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned LibreLane
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install 'librelane==3.0.0'
+          python -m librelane --version
+          ciel --version
+
+      - name: Enable pinned IHP reference PDK
+        env:
+          PDK_ROOT: ${{ runner.temp }}/pdk
+        run: |
+          mkdir -p "$PDK_ROOT"
+          ciel enable 5e6d592e4002946a4616f798c357f0f3c06cf3b6 \
+            --pdk-root "$PDK_ROOT" \
+            --pdk-family ihp-sg13g2
+          readlink "$PDK_ROOT/ihp-sg13g2"
+      - name: Run B08 reference routing and layout gate
+        env:
+          B08_LIBRELANE_BIN: librelane
+          B08_PDK_ROOT: ${{ runner.temp }}/pdk
+          B08_JOBS: '4'
+        run: |
+          chmod +x scripts/run_b07_reference_physical.sh
+          chmod +x scripts/run_b08_reference_routing_layout.sh
+          chmod +x scripts/b08_classify_magic.py
+          scripts/run_b08_reference_routing_layout.sh \
+            "$GITHUB_WORKSPACE/evidence/B08_REFERENCE_ROUTING_LAYOUT_CI"
+
+      - name: Publish B08 evidence digest
+        if: always()
+        run: |
+          set -euo pipefail
+          out=evidence/B08_REFERENCE_ROUTING_LAYOUT_CI
+          for f in result.txt route_metrics_summary.json density.json klayout_drc.json antenna.json \
+            magic_drc_classification.json magic_overlap_classification.json tool_versions.txt \
+            source_sha256.txt gds_sha256.txt evidence_sha256.txt; do
+            test -s "$out/$f"
+          done
+          grep -q 'B08_REFERENCE_ROUTING_LAYOUT=PASS' "$out/result.txt"
+          {
+            echo '## B08 reference routing/layout gate'
+            cat "$out/result.txt"
+            echo '### Post-route metrics'
+            cat "$out/route_metrics_summary.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload B08 bounded evidence
+        id: b08_artifact_upload
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: B08_REFERENCE_ROUTING_LAYOUT_CI
+          path: evidence/B08_REFERENCE_ROUTING_LAYOUT_CI
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Record artifact retention outcome
+        if: always()
+        run: |
+          echo "ARTIFACT_UPLOAD_OUTCOME=${{ steps.b08_artifact_upload.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"

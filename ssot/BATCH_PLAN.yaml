@@ -106,11 +106,27 @@ batches:
       power_grid_violations: 0
       placement_violations: 0
       bounded_pdn_0110_count: 1
+      commit: bead137d606179ba5056fbbe16426fdf23e30aad
+      ci_run: 35211086742
+      ci: PASS
     exit: "Placed/clocked reference design has no blocking floorplan, PDN, placement or congestion defect."
   - id: B08
     name: REFERENCE_ROUTING_AND_LAYOUT_VERIFICATION
-    status: PENDING
+    status: DONE
     objective: "Complete public/open-PDK global/detailed routing, GDS generation and available reference DRC/LVS/antenna checks."
+    progress:
+      local_gate: PASS
+      librelane: 3.0.0
+      pdk_revision: 5e6d592e4002946a4616f798c357f0f3c06cf3b6
+      tritonroute_final_drc_errors: 0
+      postroute_three_corner_timing: PASS
+      final_density_errors: 0
+      final_klayout_drc_errors: 0
+      final_klayout_antenna_errors: 0
+      final_lvs: UNIQUE_MATCH
+      magic_drc_bounded_noncore: 2140
+      magic_illegal_overlap_bounded_noncore: 7682
+      magic_core_intersections: 0
     exit: "Routed reference layout and available open-PDK physical checks are reproducible with violations closed or explicitly bounded."
   - id: B09
     name: RTL_TO_GDS_REPRODUCIBILITY

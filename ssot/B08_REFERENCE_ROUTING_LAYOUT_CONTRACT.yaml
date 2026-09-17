@@ -1,0 +1,70 @@
+schema: 1
+batch: B08
+name: REFERENCE_ROUTING_AND_LAYOUT_VERIFICATION
+status: DONE
+claim_class: reference_open_pdk_only_not_production_signoff
+
+entry:
+  b07_green_commit: bead137d606179ba5056fbbe16426fdf23e30aad
+  librelane_version: 3.0.0
+  librelane_image_digest: sha256:e177b106b4c65a7f029f510ea38ab372b4128544dcb49d4b996ff2803c451fef
+  pdk: ihp-sg13g2
+  pdk_revision: 5e6d592e4002946a4616f798c357f0f3c06cf3b6
+  reference_die_um: [1000, 1000]
+  reference_core_bbox_um: [340.32, 340.20, 660.0, 657.72]
+
+routing_acceptance:
+  tritonroute_drc_errors: 0
+  disconnected_pins: 0
+  critical_disconnected_pins: 0
+  corners:
+    - nom_fast_1p32V_m40C
+    - nom_slow_1p08V_125C
+    - nom_typ_1p20V_25C
+  setup_wns_tns_required_zero: true
+  hold_wns_tns_required_zero: true
+  max_slew_cap_fanout_required_zero: true
+
+measured_postroute_slack_ns:
+  nom_fast_1p32V_m40C: {setup: 57.387604, hold: 0.132657}
+  nom_slow_1p08V_125C: {setup: 54.129218, hold: 0.673093}
+  nom_typ_1p20V_25C: {setup: 56.331524, hold: 0.337371}
+
+final_layout_acceptance:
+  sealring: ihp_klayout_pcell_direct_in_pinned_librelane_container
+  filler_override: third_party/ihp_reference_overrides/sg13g2_filler_ActGatP_gp09.lym
+  gatpoly_filler_vertical_gap_um: 0.9
+  ihp_gfil_c_minimum_um: 0.8
+  polyres_128_0_shapes_required: 0
+  klayout_density_errors: 0
+  klayout_drc_errors: 0
+  klayout_antenna_errors: 0
+  netgen_lvs: circuits_match_uniquely
+  lvs_checker_errors: 0
+
+magic_diagnostics:
+  magic_drc_markers: 2140
+  magic_drc_core_intersections: 0
+  illegal_overlap_markers: 7682
+  illegal_overlap_core_intersections: 0
+  policy: bounded_non_core_pad_seal_fill_hierarchy_diagnostics
+
+magic_drc_allowed_rule_counts:
+  "Diffusion spacing to seal diffusion < 4.87um (Seal.b - pSD.c1)": 1420
+  "This layer can't abut or partially overlap between subcells": 652
+  "EdgeSeal-Activ width < 3.5um (Seal.a)": 54
+  "Can't overlap those layers": 14
+
+reference_limitations:
+  - IHP open SG13G2 collateral is preview/open-PDK, not production signoff collateral.
+  - Magic DRC/overlap diagnostics are not waived silently; exact counts and zero core intersection are evidence-gated.
+  - KLayout DRC, density, antenna, and final-GDS LVS are the clean reference layout gates.
+  - IR-drop is reference-only because explicit package/VSRC source-location files are not yet available.
+  - Provider production collateral and foundry signoff remain B12/B13 human/provider gates.
+
+exit:
+  result: PASS
+  statement: >-
+    Reference routing, three-corner post-route timing, final seal/fill, KLayout
+    DRC/density/antenna, and final-GDS LVS are closed; Magic-only non-core
+    diagnostics are explicitly bounded and retained as evidence.
