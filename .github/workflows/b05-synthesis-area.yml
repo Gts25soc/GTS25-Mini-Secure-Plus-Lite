@@ -47,11 +47,41 @@ jobs:
           test -f evidence/B05_SYNTHESIS_CI/generic_metrics.json && cat evidence/B05_SYNTHESIS_CI/generic_metrics.json || true
           test -f evidence/B05_SYNTHESIS_CI/ihp_area_metrics.json && cat evidence/B05_SYNTHESIS_CI/ihp_area_metrics.json || true
 
-      - name: Upload B05 evidence
+      - name: Verify and publish B05 evidence digest
         if: always()
+        run: |
+          set -euo pipefail
+          out=evidence/B05_SYNTHESIS_CI
+          for f in result.txt generic_metrics.json ihp_area_metrics.json tool_versions.txt source_sha256.txt ihp_lib_checksum.txt tapeout_sources.txt; do
+            test -s "$out/$f"
+          done
+          grep -q 'B05_GENERIC_SYNTHESIS_AND_AREA_FIT=PASS' "$out/result.txt"
+          find "$out" -type f ! -name evidence_sha256.txt -print0 | sort -z | xargs -0 sha256sum > "$out/evidence_sha256.txt"
+          {
+            echo '## B05 evidence digest'
+            echo 'B05 result:'
+            cat "$out/result.txt"
+            echo 'Tool and source context:'
+            cat "$out/tool_versions.txt"
+            cat "$out/ihp_lib_checksum.txt"
+            echo 'Source SHA-256:'
+            cat "$out/source_sha256.txt"
+            echo 'Evidence SHA-256 manifest:'
+            cat "$out/evidence_sha256.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload B05 evidence
+        id: b05_artifact_upload
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: B05_SYNTHESIS_CI
           path: evidence/B05_SYNTHESIS_CI
           if-no-files-found: error
           retention-days: 30
+
+      - name: Record artifact retention outcome
+        if: always()
+        run: |
+          echo "ARTIFACT_UPLOAD_OUTCOME=${{ steps.b05_artifact_upload.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"

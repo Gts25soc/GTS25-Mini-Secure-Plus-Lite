@@ -1,7 +1,7 @@
 schema_version: "1.0"
 document_id: B05_GENERIC_SYNTHESIS_CONTRACT
 status: ACTIVE
-as_of_date: "2026-09-16"
+as_of_date: "2026-09-17"
 program: GTS25-Mini-Secure-Plus-Lite
 batch: B05
 objective: "Produce reproducible technology-independent synthesis metrics and a bounded candidate-node standard-cell area reference without making physical-design or tapeout-readiness claims."
@@ -80,7 +80,17 @@ pass_criteria:
   - a positive standard-cell area is reported
   - evidence records exact Git commit, tool version, source hashes and library revision
 
+evidence_retention:
+  mandatory:
+    - "CI verifies all required B05 evidence files are non-empty."
+    - "CI verifies B05_GENERIC_SYNTHESIS_AND_AREA_FIT=PASS before closing the gate."
+    - "CI generates a SHA-256 manifest covering the complete B05 evidence directory."
+    - "The GitHub Actions step summary records the bounded result, tool/source context and hashes."
+  best_effort:
+    - "GitHub Actions artifact upload is an external retention convenience and may be unavailable when account artifact quota is exhausted."
+  rule: "Artifact-storage quota failure alone must not override a passing B05 engineering/evidence-verification result."
+
 interpretation:
   - "The reported standard-cell area is not die area."
   - "The utilization-derived square is only a planning lower-bound for core-box sizing before physical design."
-  - "B07 remains responsible for mapping against the legally authorized MPW/foundry PDK selected in B06."
+  - "B06-B11 remain engineering-only and may use public/open collateral only with reference/open-PDK claims; restricted provider/production-PDK and commercial gates are deferred to B12-B13."
