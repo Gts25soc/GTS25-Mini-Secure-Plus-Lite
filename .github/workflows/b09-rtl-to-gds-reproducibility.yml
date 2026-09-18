@@ -86,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           out=evidence/B09_RTL_TO_GDS_REPRO_CI
-          for f in result.txt tool_versions.txt gds_identity.txt reference_report_sha256.txt evidence_sha256.txt; do
+          for f in result.txt tool_versions.txt gds_identity.txt reference_report_sha256.txt extraction_lef_identity.txt evidence_sha256.txt; do
             test -s "$out/$f"
           done
           grep -q 'B09_RTL_TO_GDS_REPRODUCIBILITY=PASS' "$out/result.txt"
@@ -95,6 +95,8 @@ jobs:
             cat "$out/result.txt"
             echo '### GDS identities'
             cat "$out/gds_identity.txt"
+            echo '### Extraction LEF identities'
+            cat "$out/extraction_lef_identity.txt"
             echo '### Toolchain'
             cat "$out/tool_versions.txt"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -70,6 +70,7 @@ jobs:
           out=evidence/B08_REFERENCE_ROUTING_LAYOUT_CI
           for f in result.txt route_metrics_summary.json density.json klayout_drc.json antenna.json \
             magic_drc_classification.json magic_overlap_classification.json tool_versions.txt \
+            extraction_lef_manifest.json extraction_lef_sha256.txt extraction_lef_unit.txt \
             source_sha256.txt gds_sha256.txt evidence_sha256.txt; do
             test -s "$out/$f"
           done

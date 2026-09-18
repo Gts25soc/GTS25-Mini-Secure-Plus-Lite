@@ -3,7 +3,8 @@ set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
 OUT="${1:-$ROOT/evidence/B09_RTL_TO_GDS_REPRO_LOCAL}"
-B08_BASE="bd9670d0055d1a2b96f3436e5f5a27f4a99f0d41"
+OUT="$(realpath -m "$OUT")"
+B08_BASE="08190866f910add005b45c1755cf4adf3bb15761"
 LIBRELANE_BIN="${B09_LIBRELANE_BIN:-librelane}"
 PDK_ROOT="${B09_PDK_ROOT:-}"
 JOBS="${B09_JOBS:-8}"
@@ -101,9 +102,14 @@ check_hash() {
   check_hash "$OUT/b08_replay/klayout_drc.json" 16a4c1bd56dba2a84bd60ec6feef11855c30202dcf2e79356d38e886277702ff
   check_hash "$OUT/b08_replay/antenna.json" f01ff77f960de1c363eb3a998c11a91fb7eda97e9524c646fab097e066294e8e
   check_hash "$OUT/b08_replay/magic_drc_classification.json" a1b407f02815dd0444feb17665458de624d785fd79c8943517f48ad0ca0395c6
-  check_hash "$OUT/b08_replay/magic_overlap_classification.json" 4ad4886f06eb4b5012587cbef863137a9cb4cfde2ee184103d99637436e5df7d
+  check_hash "$OUT/b08_replay/magic_overlap_classification.json" a40199e3834d69848e9a75fa5387153b706e74db050ce8150385e3cee4efddd6
   check_hash "$OUT/b08_replay/postroute_timing_summary.rpt" ae72f04f2549fe70cf79c5978d5392806f400dd1664c3192907a9e40dcf78394
 } | tee "$OUT/reference_report_sha256.txt"
+
+{
+  check_hash "$RUN/b08_final/extraction_lefs/sg13g2_io.extraction_no_obs.lef" bee1d6cd1e6af0a8a9876f7482fd2872370422d9fb2f96336c9f7a64e835d421
+  check_hash "$RUN/b08_final/extraction_lefs/bondpad_70x70_novias.extraction_no_obs.lef" c9deb0752432900e19378574ddbe479f4706facc030d0b6062377cbbf8c526be
+} | tee "$OUT/extraction_lef_identity.txt"
 
 {
   echo "B08_ENTRY_COMMIT=PASS"
@@ -116,6 +122,7 @@ check_hash() {
   echo "B09_SEALED_NORMALIZED_GDS_IDENTITY=PASS"
   echo "B09_FINAL_NORMALIZED_GDS_IDENTITY=PASS"
   echo "B09_DETERMINISTIC_REPORT_IDENTITY=PASS"
+  echo "B09_EXTRACTION_LEF_IDENTITY=PASS"
   echo "B09_RTL_TO_GDS_REPRODUCIBILITY=PASS"
 } | tee "$OUT/result.txt"
 

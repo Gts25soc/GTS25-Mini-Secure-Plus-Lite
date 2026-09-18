@@ -4,3 +4,5 @@ evidence/B07_REFERENCE_PHYSICAL_*/
 evidence/B08_REFERENCE_ROUTING_LAYOUT_*/
 __pycache__/
 evidence/B09_RTL_TO_GDS_REPRO*/
+
+evidence/B10_PROVENANCE_SBOM_RELEASE*/

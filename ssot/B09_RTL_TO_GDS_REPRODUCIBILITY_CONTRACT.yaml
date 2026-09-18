@@ -6,7 +6,7 @@ production_foundry_signoff: false
 
 entry_gate:
   batch: B08
-  required_commit: bd9670d0055d1a2b96f3436e5f5a27f4a99f0d41
+  required_commit: 08190866f910add005b45c1755cf4adf3bb15761
   required_result: B08_REFERENCE_ROUTING_LAYOUT=PASS
 
 clean_environment:
@@ -38,8 +38,13 @@ reference_report_sha256:
   klayout_drc_json: 16a4c1bd56dba2a84bd60ec6feef11855c30202dcf2e79356d38e886277702ff
   antenna_json: f01ff77f960de1c363eb3a998c11a91fb7eda97e9524c646fab097e066294e8e
   magic_drc_classification_json: a1b407f02815dd0444feb17665458de624d785fd79c8943517f48ad0ca0395c6
-  magic_overlap_classification_json: 4ad4886f06eb4b5012587cbef863137a9cb4cfde2ee184103d99637436e5df7d
+  magic_overlap_classification_json: a40199e3834d69848e9a75fa5387153b706e74db050ce8150385e3cee4efddd6
   postroute_timing_summary_rpt: ae72f04f2549fe70cf79c5978d5392806f400dd1664c3192907a9e40dcf78394
+
+extraction_lef_sha256:
+  sg13g2_io_no_obs: bee1d6cd1e6af0a8a9876f7482fd2872370422d9fb2f96336c9f7a64e835d421
+  bondpad_70x70_novias_no_obs: c9deb0752432900e19378574ddbe479f4706facc030d0b6062377cbbf8c526be
+  policy: "Content hashes only; generated override/manifest paths are checkout-local and not identity gates."
 
 acceptance:
   b01_result: PASS
@@ -49,6 +54,7 @@ acceptance:
   normalized_sealed_gds_identity: PASS
   normalized_final_gds_identity: PASS
   deterministic_report_hashes: PASS
+  extraction_lef_content_identity: PASS
   final_klayout_density_errors: 0
   final_klayout_drc_errors: 0
   final_klayout_antenna_errors: 0

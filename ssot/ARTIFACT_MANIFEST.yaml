@@ -1,26 +1,36 @@
-schema_version: "1.0"
+schema_version: "1.1"
 document_id: ARTIFACT_MANIFEST
 status: ACTIVE
 artifacts:
   - artifact_id: B10-CYCLONEDX-SBOM
     type: sbom
-    path_or_uri: evidence/B10_PROVENANCE_SBOM_RELEASE/bom.cdx.json
-    source_commit: B10_BRANCH_HEAD
+    path_or_uri: "generated:B10_PROVENANCE_SBOM_RELEASE_CI/bom.cdx.json"
+    source_commit: EXACT_B10_JOB_HEAD
     generated_by: scripts/run_b10_provenance_release_evidence.py
-    tool_version: internal-v1
-    sha256: GENERATED_IN_EVIDENCE_SHA256
-    created_utc: GENERATED_AT_RUN
-    status: REGENERATABLE
+    tool_version: internal-v2
+    sha256: "evidence_sha256.txt::bom.cdx.json"
+    created_utc: GITHUB_RUN_METADATA
+    status: CI_GENERATED_HASH_ADDRESSED
     evidence_for: B10
   - artifact_id: B10-PROVENANCE-MANIFEST
     type: provenance
-    path_or_uri: evidence/B10_PROVENANCE_SBOM_RELEASE/provenance_manifest.json
-    source_commit: B10_BRANCH_HEAD
+    path_or_uri: "generated:B10_PROVENANCE_SBOM_RELEASE_CI/provenance_manifest.json"
+    source_commit: EXACT_B10_JOB_HEAD
     generated_by: scripts/run_b10_provenance_release_evidence.py
-    tool_version: internal-v1
-    sha256: GENERATED_IN_EVIDENCE_SHA256
-    created_utc: GENERATED_AT_RUN
-    status: REGENERATABLE
+    tool_version: internal-v2
+    sha256: "evidence_sha256.txt::provenance_manifest.json"
+    created_utc: GITHUB_RUN_METADATA
+    status: CI_GENERATED_HASH_ADDRESSED
+    evidence_for: B10
+  - artifact_id: B10-SOURCE-SNAPSHOT
+    type: provenance_hash_manifest
+    path_or_uri: "generated:B10_PROVENANCE_SBOM_RELEASE_CI/tracked_file_sha256.txt"
+    source_commit: EXACT_B10_JOB_HEAD
+    generated_by: scripts/run_b10_provenance_release_evidence.py
+    tool_version: internal-v2
+    sha256: "evidence_sha256.txt::tracked_file_sha256.txt"
+    created_utc: GITHUB_RUN_METADATA
+    status: CI_GENERATED_HASH_ADDRESSED
     evidence_for: B10
 required_fields: [artifact_id, type, path_or_uri, source_commit, generated_by, tool_version, sha256, created_utc, status, evidence_for]
-rule: "Large/generated artifacts may live outside Git, but the immutable hash and controlled reference must be recorded here."
+rule: "Generated release evidence is not committed into the source tree. The exact source commit/tree and per-file SHA-256 values are proven by exact-head CI logs/job summary, deterministic regeneration and evidence_sha256.txt; artifact upload is best-effort retention only."

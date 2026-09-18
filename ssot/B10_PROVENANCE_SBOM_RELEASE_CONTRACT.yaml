@@ -1,4 +1,4 @@
-schema_version: "1.0"
+schema_version: "1.1"
 document_id: B10_PROVENANCE_SBOM_RELEASE_EVIDENCE
 status: ACTIVE
 claim_class: reference_open_pdk_release_evidence
@@ -6,28 +6,70 @@ production_foundry_signoff: false
 
 entry_gate:
   batch: B09
+  required_commit: 3af30718ea626760ea83370ded1c9189bc6b7f55
   required_result: B09_RTL_TO_GDS_REPRODUCIBILITY=PASS
+  required_ci: PASS
+  hardened_b08_commit: 08190866f910add005b45c1755cf4adf3bb15761
+
+source_snapshot:
+  basis: exact_git_HEAD_blob_contents
+  tracked_file_enumeration: git_ls_tree
+  blob_read: git_cat_file
+  hash: SHA-256
+  tracked_hash_count_must_equal_tracked_file_count: true
+  source_commit_and_tree_required: true
+  tracked_worktree_must_be_clean: true
+  generated_b10_evidence_git_tracked: false
+
+sbom:
+  format: CycloneDX
+  spec_version: "1.7"
+  encoding: JSON
+  serial_policy: deterministic_UUIDv5_from_repository_and_exact_source_commit
+
+evidence_storage:
+  local_or_ci_output_must_be_outside_tracked_source: true
+  git_tracking: forbidden
+  github_actions_artifact: B10_PROVENANCE_SBOM_RELEASE_CI
+  artifact_upload_required_for_ci_pass: false
+  artifact_upload_policy: BEST_EFFORT_NON_GATING_IF_ACCOUNT_STORAGE_QUOTA_BLOCKS_UPLOAD
+  durable_gate_evidence:
+    - github_actions_job_log
+    - github_actions_job_summary
+    - deterministic_regeneration_from_exact_source_commit
+    - evidence_sha256
+  retention_days: 30
+  digest_file: evidence_sha256.txt
 
 required_outputs:
-  - evidence/B10_PROVENANCE_SBOM_RELEASE/provenance_manifest.json
-  - evidence/B10_PROVENANCE_SBOM_RELEASE/bom.cdx.json
-  - evidence/B10_PROVENANCE_SBOM_RELEASE/toolchain_manifest.json
-  - evidence/B10_PROVENANCE_SBOM_RELEASE/license_inventory.json
-  - evidence/B10_PROVENANCE_SBOM_RELEASE/tracked_file_sha256.txt
-  - evidence/B10_PROVENANCE_SBOM_RELEASE/known_limitations.md
-  - evidence/B10_PROVENANCE_SBOM_RELEASE/result.txt
+  - result.txt
+  - source_snapshot.json
+  - b09_entry_gate.json
+  - provenance_manifest.json
+  - bom.cdx.json
+  - toolchain_manifest.json
+  - license_inventory.json
+  - tracked_file_sha256.txt
+  - known_limitations.md
+  - evidence_sha256.txt
 
 acceptance:
-  source_commit_recorded: true
-  tracked_source_hashes_complete: true
-  ip_ledger_included: true
-  third_party_licenses_classified: true
-  tool_and_pdk_identities_recorded: true
-  cyclonedx_bom_generated: true
-  evidence_index_updated: true
-  artifact_manifest_updated: true
+  b09_exact_commit_ancestor: PASS
+  b09_batch_status_done: PASS
+  b09_ci_recorded_pass: PASS
+  source_commit_recorded: PASS
+  source_tree_recorded: PASS
+  complete_tracked_commit_hashes: PASS
+  ip_ledger_included: PASS
+  third_party_licenses_classified: PASS
+  release_tool_and_pdk_identities_recorded: PASS
+  cyclonedx_1_7_bom_generated: PASS
+  generated_evidence_out_of_git: PASS
+  evidence_index_updated: PASS
+  artifact_manifest_updated: PASS
 
 limitations:
   - "Reference/open-PDK evidence only; not production foundry signoff."
   - "IHP open SG13G2 collateral remains preview/reference collateral for this program."
+  - "Generated B10 evidence is intentionally not committed to Git; exact-head CI logs/job summary plus deterministic regeneration and evidence_sha256.txt are the gating proof. Artifact upload is best-effort retention only when account storage quota allows."
   - "Provider-restricted collateral, commercial rights and final tapeout authorization remain B12/B13."

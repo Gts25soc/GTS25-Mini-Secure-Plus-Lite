@@ -50,7 +50,7 @@ def classify_drc(path):
         raise SystemExit("B08_ERROR=magic_drc_intersects_core")
     return result
 
-def classify_overlap(path):
+def classify_overlap(path, expect_zero=False):
     boxes = []
     messages = []
     for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
@@ -71,6 +71,10 @@ def classify_overlap(path):
         "outside_core": len(boxes) - core_hits,
         "message_counts": dict(counts),
     }
+    if expect_zero:
+        if boxes or messages or counts:
+            raise SystemExit("B08_ERROR=magic_overlap_not_zero:" + json.dumps(result, sort_keys=True))
+        return result
     if len(boxes) != 7682 or counts != Counter(OVERLAP_MESSAGES):
         raise SystemExit("B08_ERROR=unexpected_magic_overlap_signature:" + json.dumps(result, sort_keys=True))
     if core_hits != 0:
@@ -82,8 +86,11 @@ def main():
     parser.add_argument("kind", choices=["drc", "overlap"])
     parser.add_argument("input")
     parser.add_argument("output")
+    parser.add_argument("--expect-zero", action="store_true")
     args = parser.parse_args()
-    result = classify_drc(args.input) if args.kind == "drc" else classify_overlap(args.input)
+    if args.expect_zero and args.kind != "overlap":
+        raise SystemExit("B08_ERROR=expect_zero_only_valid_for_overlap")
+    result = classify_drc(args.input) if args.kind == "drc" else classify_overlap(args.input, args.expect_zero)
     Path(args.output).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2, sort_keys=True))
 

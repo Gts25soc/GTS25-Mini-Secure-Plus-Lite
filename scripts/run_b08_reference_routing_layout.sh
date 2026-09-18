@@ -13,6 +13,9 @@ IMAGE_DIGEST="sha256:e177b106b4c65a7f029f510ea38ab372b4128544dcb49d4b996ff2803c4
 TOP="gts25_p1_min_ref_chip_top"
 CFG="$ROOT/physical/b07/config.yaml"
 FILL_OVERRIDE="$ROOT/third_party/ihp_reference_overrides/sg13g2_filler_ActGatP_gp09.lym"
+EXTRACT_LEF_TOOL="$ROOT/scripts/b08_make_extraction_lefs.py"
+EXTRACT_LEF_TEST="$ROOT/scripts/test_b08_extraction_lefs.py"
+BONDPAD_LEF="$ROOT/third_party/ihp_librelane_template/bondpad_70x70_novias/lef/bondpad_70x70_novias.lef"
 JOBS="${B08_JOBS:-8}"
 SHORT="$(git rev-parse --short=8 HEAD)"
 B07_TAG="b07_gate_$SHORT"
@@ -27,6 +30,9 @@ test -x "$LL" || { echo "B08_ERROR=librelane_missing"; exit 2; }
 test -n "$PDK_ROOT" || { echo "B08_ERROR=B08_PDK_ROOT_required"; exit 2; }
 test -s "$CFG" || { echo "B08_ERROR=config_missing"; exit 2; }
 test -s "$FILL_OVERRIDE" || { echo "B08_ERROR=filler_override_missing"; exit 2; }
+test -s "$EXTRACT_LEF_TOOL" || { echo "B08_ERROR=extraction_lef_tool_missing"; exit 2; }
+test -s "$EXTRACT_LEF_TEST" || { echo "B08_ERROR=extraction_lef_test_missing"; exit 2; }
+test -s "$BONDPAD_LEF" || { echo "B08_ERROR=bondpad_lef_missing"; exit 2; }
 command -v docker >/dev/null || { echo "B08_ERROR=docker_missing"; exit 2; }
 git merge-base --is-ancestor "$B07_BASE" HEAD || { echo "B08_ERROR=B07_base_missing"; exit 3; }
 PDK_LINK="$(readlink "$PDK_ROOT/$PDK" 2>/dev/null || true)"
@@ -45,6 +51,9 @@ DIGESTS="$(docker image inspect "$IMAGE" --format '{{join .RepoDigests "\n"}}' 2
 echo "$DIGESTS" | grep -q "$IMAGE_DIGEST" || { echo "B08_ERROR=image_digest_mismatch:$DIGESTS"; exit 6; }
 TK_SITE="$(docker run --rm "$IMAGE" python3 -c 'import _tkinter,pathlib; print(pathlib.Path(_tkinter.__file__).parent)')"
 PDK_DIR="$PDK_ROOT/$PDK"
+IO_LEF="$PDK_DIR/libs.ref/sg13g2_io/lef/sg13g2_io.lef"
+test -s "$IO_LEF" || { echo "B08_ERROR=io_lef_missing"; exit 6; }
+python3 "$EXTRACT_LEF_TEST" > "$OUT/extraction_lef_unit.txt" 2>&1
 CONVERTER="$(docker run --rm "$IMAGE" python3 -c 'import librelane,pathlib; print(pathlib.Path(librelane.__file__).parent / "scripts/klayout/xml_drc_report_to_json.py")')"
 {
   echo "UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -67,7 +76,10 @@ sha256sum \
   scripts/run_b08_reference_routing_layout.sh \
   scripts/b08_classify_magic.py \
   scripts/b08_count_polyres.py \
+  scripts/b08_make_extraction_lefs.py \
+  scripts/test_b08_extraction_lefs.py \
   ssot/B08_REFERENCE_ROUTING_LAYOUT_CONTRACT.yaml \
+  third_party/ihp_librelane_template/bondpad_70x70_novias/lef/bondpad_70x70_novias.lef \
   third_party/ihp_reference_overrides/README.md \
   third_party/ihp_reference_overrides/sg13g2_filler_ActGatP_gp09.lym \
   > "$OUT/source_sha256.txt"
@@ -221,13 +233,40 @@ for key in list(data.get("metrics", {})):
 json.dump(data, open(dst, "w", encoding="utf-8"), indent=2)
 PY
 
+EXTRACT_DIR="$FINAL_DIR/extraction_lefs"
+EXTRACT_MANIFEST="$OUT/extraction_lef_manifest.json"
+rm -rf "$EXTRACT_DIR"
+mkdir -p "$EXTRACT_DIR"
+python3 "$EXTRACT_LEF_TOOL" \
+  --io-src "$IO_LEF" \
+  --bondpad-src "$BONDPAD_LEF" \
+  --out-dir "$EXTRACT_DIR" \
+  --manifest "$EXTRACT_MANIFEST" \
+  > "$OUT/extraction_lef_generation.log"
+EXTRACT_IO_LEF="$EXTRACT_DIR/sg13g2_io.extraction_no_obs.lef"
+EXTRACT_BONDPAD_LEF="$EXTRACT_DIR/bondpad_70x70_novias.extraction_no_obs.lef"
+EXTRACT_CFG="$EXTRACT_DIR/magic_extraction_override.yaml"
+cat > "$EXTRACT_CFG" <<EOF
+PAD_LEFS:
+  - "$EXTRACT_IO_LEF"
+EXTRA_LEFS:
+  - "$EXTRACT_BONDPAD_LEF"
+MAGIC_EXT_USE_GDS: false
+MAGIC_EXT_ABSTRACT: false
+EOF
+sha256sum "$IO_LEF" "$BONDPAD_LEF" "$EXTRACT_IO_LEF" "$EXTRACT_BONDPAD_LEF" "$EXTRACT_CFG" \
+  > "$OUT/extraction_lef_sha256.txt"
+
 run_only() {
   local tag="$1" step="$2" state="$3" log="$4"
+  shift 4
+  local configs=("$CFG" "$@")
   rm -rf "$ROOT/physical/b07/runs/$tag"
   "$LL" --docker-no-tty --dockerized --manual-pdk \
     --pdk-root "$PDK_ROOT" --pdk "$PDK" --flow Chip \
     --run-tag "$tag" --overwrite --only "$step" \
-    --with-initial-state "$state" -j "$JOBS" "$CFG" > "$log" 2>&1
+    --with-initial-state "$state" --design-dir "$ROOT/physical/b07" \
+    -j "$JOBS" "${configs[@]}" > "$log" 2>&1
 }
 
 MAGIC_TAG="b08_magic_$SHORT"
@@ -238,13 +277,13 @@ cp "$MAGIC_REPORT" "$OUT/drc.magic.rpt"
 python3 "$ROOT/scripts/b08_classify_magic.py" drc "$MAGIC_REPORT" "$OUT/magic_drc_classification.json"
 
 EXT_TAG="b08_ext_$SHORT"
-run_only "$EXT_TAG" Magic.SpiceExtraction "$FINAL_STATE" "$OUT/magic_extraction.log"
+run_only "$EXT_TAG" Magic.SpiceExtraction "$FINAL_STATE" "$OUT/magic_extraction.log" "$EXTRACT_CFG"
 EXT_STATE="$ROOT/physical/b07/runs/$EXT_TAG/01-magic-spiceextraction/state_out.json"
 FEEDBACK="$ROOT/physical/b07/runs/$EXT_TAG/01-magic-spiceextraction/feedback.txt"
 test -s "$EXT_STATE" || { echo "B08_ERROR=extraction_state_missing"; exit 12; }
-test -s "$FEEDBACK" || { echo "B08_ERROR=magic_feedback_missing"; exit 12; }
+test -f "$FEEDBACK" || { echo "B08_ERROR=magic_feedback_missing"; exit 12; }
 cp "$FEEDBACK" "$OUT/magic_feedback.txt"
-python3 "$ROOT/scripts/b08_classify_magic.py" overlap "$FEEDBACK" "$OUT/magic_overlap_classification.json"
+python3 "$ROOT/scripts/b08_classify_magic.py" overlap "$FEEDBACK" "$OUT/magic_overlap_classification.json" --expect-zero
 
 LVS_TAG="b08_lvs_$SHORT"
 run_only "$LVS_TAG" Netgen.LVS "$EXT_STATE" "$OUT/netgen_lvs.log"
@@ -275,7 +314,7 @@ cp "$ROOT/third_party/ihp_reference_overrides/README.md" "$OUT/filler_override_p
   echo "B08_FINAL_KLAYOUT_ANTENNA=PASS"
   echo "B08_FINAL_GDS_LVS=PASS"
   echo "B08_MAGIC_DRC_BOUNDED_NONCORE=2140"
-  echo "B08_MAGIC_ILLEGAL_OVERLAP_BOUNDED_NONCORE=7682"
+  echo "B08_MAGIC_ILLEGAL_OVERLAP=PASS"
   echo "B08_IRDROP_REFERENCE_REPORT=CAPTURED"
   echo "B08_REFERENCE_ROUTING_LAYOUT=PASS"
 } | tee "$OUT/result.txt"
