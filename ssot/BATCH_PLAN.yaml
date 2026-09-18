@@ -154,12 +154,21 @@ batches:
     exit: "Clean replay reproduces the release artifacts, reports and identities."
   - id: B10
     name: PROVENANCE_SBOM_AND_RELEASE_EVIDENCE
-    status: ACTIVE
+    status: DONE
     objective: "Freeze source/IP provenance, licences, SBOM, tool/PDK identities, hashes, evidence index and known limitations."
+    progress:
+      commit: a89f85b6d8f61083b844bc1047df6fc350addb1b
+      merge_commit: 4601e4b9ce7d61dd4c02625cc82d66036002a05f
+      ci_run: 35335033318
+      ci: PASS
+      result: B10_PROVENANCE_SBOM_RELEASE_EVIDENCE=PASS
+      tracked_file_count: 108
+      source_tree: e0bf16133bc601f022a5251627b3bd1f302207c4
+      artifact_retention: QUOTA_BLOCKED_NON_GATING
     exit: "Release evidence is complete, hash-addressed and independently reviewable."
   - id: B11
     name: PRE_PROVIDER_RELEASE_CANDIDATE
-    status: PENDING
+    status: ACTIVE
     objective: "Freeze the complete public/open engineering release candidate before any restricted provider gate."
     exit: "Reference RTL-to-GDS evidence package is frozen and reproducible; no claim of production/foundry signoff is made."
   - id: B12
