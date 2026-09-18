@@ -15,7 +15,7 @@ OUT = Path(sys.argv[1]).resolve()
 B09 = Path(sys.argv[2]).resolve()
 B10 = Path(sys.argv[3]).resolve()
 
-B10_BASE = "5453e490a79069db4da5f03baf03c986acd7fcbc"
+B10_BASE = "a89f85b6d8f61083b844bc1047df6fc350addb1b"
 EXPECTED_PRESEAL = "ec013612a33ffb79864786c94881c88f054bd909e314faf19434fb13973ae6ee"
 EXPECTED_SEALED = "6dfee8d25eeb92aa3458166877e8dbce179135a67558096e56ec9d8de856104f"
 EXPECTED_FINAL = "d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca"

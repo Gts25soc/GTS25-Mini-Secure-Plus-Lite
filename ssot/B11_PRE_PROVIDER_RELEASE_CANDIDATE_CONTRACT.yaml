@@ -10,7 +10,7 @@ provider_submission_authorized: false
 
 entry_gate:
   batch: B10
-  required_commit: 5453e490a79069db4da5f03baf03c986acd7fcbc
+  required_commit: a89f85b6d8f61083b844bc1047df6fc350addb1b
   required_result: B10_PROVENANCE_SBOM_RELEASE_EVIDENCE=PASS
   required_ci_run: 35331911694
   required_ci: PASS
