@@ -1,0 +1,97 @@
+schema_version: "1.0"
+document_id: B11_PRE_PROVIDER_RELEASE_CANDIDATE_CONTRACT
+status: PREPARED_AWAITING_B10_CLOSURE
+program: GTS25-Mini-Secure-Plus-Lite
+batch: B11
+claim_class: pre_provider_reference_open_pdk_release_candidate
+production_foundry_signoff: false
+tapeout_authorization: false
+provider_submission_authorized: false
+
+entry_gate:
+  batch: B10
+  required_commit: 5453e490a79069db4da5f03baf03c986acd7fcbc
+  required_result: B10_PROVENANCE_SBOM_RELEASE_EVIDENCE=PASS
+  required_ci_run: 35331911694
+  required_ci: PASS
+  rule: "B11 may publish a pre-provider engineering release candidate only after B10 is canonical DONE."
+
+release_identity:
+  candidate_name: GTS25-P1-MIN-LITE-PREPROVIDER-RC1
+  source_basis: exact_git_HEAD
+  source_archive: deterministic_git_archive_tar
+  hash: SHA-256
+  tapeout_top: gts25_p1_min_serial_top
+  normalized_reference_gds_sha256: d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca
+
+required_replays:
+  - B09_RTL_TO_GDS_REPRODUCIBILITY
+  - B10_PROVENANCE_SBOM_RELEASE_EVIDENCE
+
+required_package:
+  - result.txt
+  - release_candidate_manifest.json
+  - release_sha256.txt
+  - README.md
+  - provider_handoff_checklist.md
+  - source/gts25-p1-min-lite-source.tar
+  - gds/gts25_p1_min_ref_chip_top.gds
+  - gds/gts25_p1_min_ref_chip_top.sealed.gds
+  - gds/gts25_p1_min_ref_chip_top.final.gds
+  - evidence/b09/result.txt
+  - evidence/b09/gds_identity.txt
+  - evidence/b09/reference_report_sha256.txt
+  - evidence/b10/bom.cdx.json
+  - evidence/b10/provenance_manifest.json
+  - evidence/b10/license_inventory.json
+  - evidence/b10/source_snapshot.json
+  - evidence/b10/evidence_sha256.txt
+
+acceptance:
+  b10_exact_commit_ancestor: PASS
+  b10_batch_status_done: PASS
+  b10_ci_recorded_pass: PASS
+  exact_head_b09_replay: PASS
+  exact_head_b10_regeneration: PASS
+  source_archive_generated: PASS
+  frozen_source_set_recorded: PASS
+  normalized_final_reference_gds_identity: PASS
+  reference_drc_lvs_antenna_evidence: PASS
+  cyclonedx_sbom_included: PASS
+  provenance_and_license_inventory_included: PASS
+  package_sha256_manifest_generated: PASS
+  claim_boundaries_included: PASS
+
+release_retention:
+  github_actions_artifact: B11_PRE_PROVIDER_RELEASE_CANDIDATE
+  artifact_upload_required_for_ci_pass: false
+  artifact_upload_policy: BEST_EFFORT_NON_GATING_IF_ACCOUNT_STORAGE_QUOTA_BLOCKS_UPLOAD
+  durable_gate_evidence:
+    - github_actions_job_log
+    - github_actions_job_summary
+    - exact_git_source_commit
+    - deterministic_regeneration
+    - release_sha256.txt
+
+claim_boundaries:
+  allowed:
+    - "pre-provider engineering release candidate"
+    - "reference/open-PDK RTL-to-GDS evidence package"
+    - "reproducible reference GDS identity"
+  forbidden:
+    - "production foundry signoff"
+    - "production PDK qualified"
+    - "tapeout authorized"
+    - "submitted for fabrication"
+    - "taped out"
+    - "silicon proven"
+
+next_gate:
+  batch: B12
+  name: PROVIDER_LEGAL_COMMERCIAL_GATE
+  human_gate: true
+  requirements:
+    - NDA_and_licence_acceptance
+    - restricted_production_PDK_or_provider_collateral
+    - commercial_terms_and_slot
+    - required_payment_or_sponsorship_confirmation
