@@ -1,0 +1,162 @@
+schema_version: "1.0"
+document_id: B12_PROVIDER_LEGAL_COMMERCIAL_GATE
+status: WAITING_HUMAN_APPROVAL
+program: GTS25-Mini-Secure-Plus-Lite
+batch: B12
+gate_class: human_legal_commercial_provider
+autonomous_execution_allowed: false
+production_foundry_signoff: false
+tapeout_authorization: false
+provider_submission_authorized: false
+
+entry_gate:
+  batch: B11
+  required_status: DONE
+  validated_release_head: 4baf4617e8209adf5f977a67f769a001b1e9edf0
+  required_ci_run: 35337902829
+  required_ci: PASS
+  required_result: B11_PRE_PROVIDER_RELEASE_CANDIDATE=PASS
+  normalized_final_reference_gds_sha256: d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca
+
+objective: >-
+  Obtain authorized provider/foundry route, NDA/licence/PDK access, commercial
+  quotation and MPW/wafer slot terms, funding/payment authority and named final
+  submission authority without making any binding commitment before human approval.
+
+current_verified_truth:
+  b00_through_b11: DONE
+  reference_open_pdk_release_candidate: PASS
+  exact_head_b11_ci: PASS
+  reference_final_density_errors: 0
+  reference_final_klayout_drc_errors: 0
+  reference_final_klayout_antenna_errors: 0
+  reference_final_lvs: UNIQUE_MATCH
+  production_pdk_access: NOT_YET_AUTHORIZED
+  provider_nda: NOT_YET_ACCEPTED
+  commercial_slot: NOT_YET_COMMITTED
+  payment_authority: NOT_YET_GRANTED
+  tapeout_submission_authority: NOT_YET_GRANTED
+
+candidate_routes:
+  - id: CHIPIN_DLI_SPONSORED
+    priority: 1
+    purpose: zero_company_cash_if_fully_sponsored
+    state: ELIGIBILITY_AND_COVERAGE_CONFIRMATION_REQUIRED
+    public_facts:
+      - "ChipIN provides EDA/fab/MPW access to eligible Indian startups/MSMEs and academia."
+      - "DLI provides design-infrastructure and MPW/prototyping support for eligible domestic startups/MSMEs."
+    source_urls:
+      - https://c2s.gov.in/MPW_Services.jsp
+      - https://www.chips-dli.gov.in/DLI/EDANew
+    human_decisions_required:
+      - confirm_program_eligibility
+      - approve_application_or_program_terms
+      - confirm_whether_provider_invoices_are_directly_covered_before_due_date
+    zero_cash_rule: "Reimbursement after TSCI payment does not qualify as zero-company-cash."
+
+  - id: IHP_PRIVATE_LOW_COST_MPW
+    priority: 2
+    purpose: private_ip_low_cost_reference_node_path
+    state: RFQ_AND_TERMS_REQUIRED
+    public_facts:
+      - "IHP states private-IP participation in its low-cost MPW program is available at 20% off standard MPW pricing."
+      - "IHP lists 2026 SG13G2 standard MPW pricing at EUR 7300/mm2."
+      - "IHP OpenPDK remains early-access/reference collateral and is not itself production signoff collateral."
+    source_urls:
+      - https://dk.ihp-microelectronics.com/OpenSourceRequest.php
+      - https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/schedule-price-list
+      - https://www.ihp-microelectronics.com/services/research-and-prototyping-service/fast-design-enablement/open-source-pdk
+    human_decisions_required:
+      - approve_NDA_and_participation_terms
+      - approve_restricted_or_commercial_PDK_licence
+      - approve_quote_and_slot
+      - approve_payment_or_confirm_sponsor
+    note: "Exact minimum area, next eligible run, private-IP rights, deliverables and signoff deck must be confirmed in writing."
+
+  - id: CHIPFOUNDRY_CHIPIGNITE
+    priority: 3
+    purpose: private_schedule_controlled_commercial_fallback
+    state: COMMERCIAL_QUOTE_AND_CURRENT_SHUTTLE_CONFIRMATION_REQUIRED
+    public_facts:
+      - "ChipFoundry lists USD 14950 base pricing per chipIgnite tapeout."
+      - "The published offering includes fabrication, standard I/O platform and packaged-parts/bare-die options."
+    source_urls:
+      - https://chipfoundry.io/
+      - https://chipfoundry.io/faqs
+      - https://chipfoundry.io/commercial-terms
+    human_decisions_required:
+      - approve_commercial_terms
+      - approve_reservation_or_deposit
+      - approve_design_migration_and_platform_constraints
+    note: "Current shuttle availability/deadline must be reconfirmed immediately before any reservation or payment."
+
+blocked_routes:
+  - id: TINY_TAPEOUT_PROPRIETARY_P1
+    state: BLOCKED
+    reason: "Current Tiny Tapeout terms require submitted design/documentation licensing compatible with Apache-2.0; proprietary TSCI RTL is private by founder policy."
+    source_url: https://tinytapeout.com/terms/
+    unblock_only_if:
+      - separate_open_derivative_defined
+      - founder_explicitly_approves_publication_and_licensing
+
+required_provider_input:
+  legal:
+    - provider_legal_entity
+    - NDA_text_and_effective_term
+    - PDK_licence_and_use_restrictions
+    - IP_ownership_and_foreground_IP_terms
+    - confidentiality_and_publication_terms
+    - export_control_and_jurisdiction_terms
+  technical:
+    - production_PDK_and_exact_revision
+    - signoff_rule_deck_versions
+    - supported_GDS_or_OASIS_format
+    - DRC_LVS_ERC_antenna_density_requirements
+    - required_IO_ESD_padframe_and_sealring_rules
+    - package_or_bare_die_constraints_if_required_at_submission
+    - layer_map_and_streamout_requirements
+    - accepted_tool_versions_or_waiver_process
+  commercial:
+    - MPW_or_wafer_price
+    - minimum_area_and_billable_area
+    - reservation_or_deposit
+    - final_payment_schedule
+    - taxes_shipping_and_optional_service_costs
+    - cancellation_reschedule_refund_terms
+    - tapein_deadline_and_submission_window
+  governance:
+    - named_TSCI_authorized_signatory
+    - named_TSCI_payment_approver
+    - named_TSCI_tapeout_submitter
+    - selected_route_decision_record
+
+human_approval_required_before:
+  - NDA_acceptance
+  - provider_participation_agreement_acceptance
+  - PDK_licence_acceptance
+  - purchase_order_or_reservation
+  - deposit_or_payment
+  - disclosure_of_restricted_TSCI_material_beyond_approved_NDA_scope
+  - final_tapeout_submission
+
+safe_actions_before_approval:
+  - prepare_non_binding_RFQ
+  - request_public_or_non_binding_provider_information
+  - compare_terms_without_accepting_them
+  - prepare_technical_migration_gap_analysis
+  - maintain_B11_release_frozen
+  - prepare_B13_checklist
+
+exit_requires:
+  - selected_provider_route
+  - signed_or_authorized_NDA_and_licence_terms
+  - authorized_production_or_restricted_PDK_access
+  - written_quote_and_slot
+  - funding_or_payment_authority
+  - named_final_submission_authority
+  - all_material_terms_recorded_without_secrets_in_Git
+
+next_gate:
+  batch: B13
+  status: BLOCKED_UNTIL_B12_EXIT
+  objective: provider_required_production_checks_and_authorized_submission
