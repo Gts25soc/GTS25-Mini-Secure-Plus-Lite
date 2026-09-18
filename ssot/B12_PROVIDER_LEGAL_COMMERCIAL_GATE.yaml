@@ -1,6 +1,10 @@
 schema_version: "1.0"
 document_id: B12_PROVIDER_LEGAL_COMMERCIAL_GATE
 status: WAITING_HUMAN_APPROVAL
+governance:
+  pr_state: DRAFT_WAITING_HUMAN_APPROVAL
+  binding_actions_authorized: false
+  ci_policy: SKIP_DOCUMENTATION_ONLY_HEAD_WHILE_GITHUB_ACTIONS_BILLING_IS_BLOCKED
 program: GTS25-Mini-Secure-Plus-Lite
 batch: B12
 gate_class: human_legal_commercial_provider
