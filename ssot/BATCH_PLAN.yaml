@@ -157,9 +157,11 @@ batches:
     status: DONE
     objective: "Freeze source/IP provenance, licences, SBOM, tool/PDK identities, hashes, evidence index and known limitations."
     progress:
-      commit: a89f85b6d8f61083b844bc1047df6fc350addb1b
-      merge_commit: 4601e4b9ce7d61dd4c02625cc82d66036002a05f
-      ci_run: 35335033318
+      local_gate: PASS
+      commit: 4601e4b9ce7d61dd4c02625cc82d66036002a05f
+      validated_lineage_commit: a89f85b6d8f61083b844bc1047df6fc350addb1b
+      ci_run: 35336622869
+      ci_event: push
       ci: PASS
       result: B10_PROVENANCE_SBOM_RELEASE_EVIDENCE=PASS
       tracked_file_count: 108

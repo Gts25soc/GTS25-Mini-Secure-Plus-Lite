@@ -15,7 +15,7 @@ OUT = Path(sys.argv[1]).resolve()
 B09 = Path(sys.argv[2]).resolve()
 B10 = Path(sys.argv[3]).resolve()
 
-B10_BASE = "a89f85b6d8f61083b844bc1047df6fc350addb1b"
+B10_BASE = "4601e4b9ce7d61dd4c02625cc82d66036002a05f"
 EXPECTED_PRESEAL = "ec013612a33ffb79864786c94881c88f054bd909e314faf19434fb13973ae6ee"
 EXPECTED_SEALED = "6dfee8d25eeb92aa3458166877e8dbce179135a67558096e56ec9d8de856104f"
 EXPECTED_FINAL = "d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca"
@@ -72,8 +72,17 @@ b10_plan = batches["B10"]
 b10_progress = b10_plan.get("progress", {})
 require(b10_plan.get("status") == "DONE", "B10_not_DONE_in_batch_plan")
 require(b10_progress.get("commit") == B10_BASE, "B10_commit_mismatch")
+require(b10_progress.get("ci_run") == 35336622869, "B10_published_ci_run_mismatch")
+require(b10_progress.get("ci_event") == "push", "B10_ci_event_not_push")
 require(b10_progress.get("ci") == "PASS", "B10_ci_not_PASS")
 require(b10_progress.get("result") == "B10_PROVENANCE_SBOM_RELEASE_EVIDENCE=PASS", "B10_result_missing")
+
+b11_contract = load_yaml(ROOT / "ssot/B11_PRE_PROVIDER_RELEASE_CANDIDATE_CONTRACT.yaml")
+entry_gate = b11_contract["entry_gate"]
+require(entry_gate.get("required_commit") == B10_BASE, "B11_contract_B10_commit_mismatch")
+require(entry_gate.get("required_ci_run") == b10_progress.get("ci_run"), "B11_contract_B10_ci_run_mismatch")
+require(entry_gate.get("required_ci_event") == "push", "B11_contract_B10_ci_event_mismatch")
+require(entry_gate.get("required_ci") == "PASS", "B11_contract_B10_ci_not_PASS")
 
 for p in [B09 / "result.txt", B09 / "gds_identity.txt", B09 / "reference_report_sha256.txt", B09 / "tool_versions.txt"]:
     require(p.is_file() and p.stat().st_size > 0, f"missing_b09:{p.name}")

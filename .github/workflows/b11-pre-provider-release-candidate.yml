@@ -1,6 +1,9 @@
 name: B11 Pre-Provider Release Candidate
 
 on:
+  push:
+    branches:
+      - b11/pre-provider-release-candidate-20260918
   pull_request:
     paths:
       - 'rtl/**'
