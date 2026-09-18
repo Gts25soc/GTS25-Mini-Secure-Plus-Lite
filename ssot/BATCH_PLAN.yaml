@@ -137,12 +137,19 @@ batches:
     exit: "Routed reference layout and available open-PDK physical checks are reproducible with violations closed or explicitly bounded."
   - id: B09
     name: RTL_TO_GDS_REPRODUCIBILITY
-    status: ACTIVE
+    status: DONE
     objective: "Replay the frozen RTL-to-GDS reference flow from a clean environment with pinned tools and collateral."
+    progress:
+      commit: 3af30718ea626760ea83370ded1c9189bc6b7f55
+      ci_run: 35320198007
+      ci: PASS
+      result: B09_RTL_TO_GDS_REPRODUCIBILITY=PASS
+      normalized_final_gds_sha256: d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca
+      artifact_retention: QUOTA_BLOCKED_NON_GATING
     exit: "Clean replay reproduces the release artifacts, reports and identities."
   - id: B10
     name: PROVENANCE_SBOM_AND_RELEASE_EVIDENCE
-    status: PENDING
+    status: ACTIVE
     objective: "Freeze source/IP provenance, licences, SBOM, tool/PDK identities, hashes, evidence index and known limitations."
     exit: "Release evidence is complete, hash-addressed and independently reviewable."
   - id: B11

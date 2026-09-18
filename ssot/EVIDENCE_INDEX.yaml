@@ -20,3 +20,13 @@ entries:
     external_repository: Gts25soc/GTS25-Mini-Secure-Plus
     supports: "historical full-SoC source recovery/integration investigation only; not copied into Lite"
     does_not_support: [included_in_lite, synthesis_ready, soc_integrated, linux_booted, fpga_validated, tapeout_ready]
+
+  - id: EV-B10-PROVENANCE-001
+    subject: GTS25_P1_MIN_RELEASE_PROVENANCE
+    refs:
+      - "github-actions-run:B10_PROVENANCE_SBOM_RELEASE_CI/job-log"
+      - "github-actions-run:B10_PROVENANCE_SBOM_RELEASE_CI/job-summary"
+      - "deterministic-regeneration:scripts/run_b10_provenance_release_evidence.py@EXACT_B10_JOB_HEAD"
+      - "github-actions-artifact:B10_PROVENANCE_SBOM_RELEASE_CI (best-effort retention only)"
+    supports: "exact-commit source provenance, complete tracked-blob SHA-256 snapshot, license inventory, release tool/PDK identities, CycloneDX 1.7 SBOM and known limitations"
+    does_not_support: [production_foundry_signoff, provider_rights_confirmed, tapeout_authorized, silicon_proven]
