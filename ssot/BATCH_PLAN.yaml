@@ -170,8 +170,34 @@ batches:
     exit: "Release evidence is complete, hash-addressed and independently reviewable."
   - id: B11
     name: PRE_PROVIDER_RELEASE_CANDIDATE
-    status: ACTIVE
+    status: DONE
     objective: "Freeze the complete public/open engineering release candidate before any restricted provider gate."
+    progress:
+      validated_release_head: 4baf4617e8209adf5f977a67f769a001b1e9edf0
+      ci_run: 35337902829
+      ci_event: pull_request
+      ci: PASS
+      result: B11_PRE_PROVIDER_RELEASE_CANDIDATE=PASS
+      exact_head_b09_replay: PASS
+      exact_head_b10_regeneration: PASS
+      normalized_gds_identity: PASS
+      deterministic_report_identity: PASS
+      extraction_lef_identity: PASS
+      final_density_errors: 0
+      final_klayout_drc_errors: 0
+      final_klayout_antenna_errors: 0
+      final_lvs: UNIQUE_MATCH
+      normalized_final_gds_sha256: d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca
+      artifact_retention: QUOTA_BLOCKED_NON_GATING
+      exact_head_workflows:
+        b02: PASS
+        b05: PASS
+        b06: PASS
+        b07: PASS
+        b08: PASS
+        b09: PASS
+        b10: PASS
+        b11: PASS
     exit: "Reference RTL-to-GDS evidence package is frozen and reproducible; no claim of production/foundry signoff is made."
   - id: B12
     name: PROVIDER_LEGAL_COMMERCIAL_GATE
