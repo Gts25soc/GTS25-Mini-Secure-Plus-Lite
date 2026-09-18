@@ -2,6 +2,9 @@
 set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
+ENTRY_HEAD="$(git rev-parse HEAD)"
+ENTRY_TREE="$(git rev-parse "$ENTRY_HEAD^{tree}")"
+ENTRY_SHORT="$(git rev-parse --short=8 "$ENTRY_HEAD")"
 OUT="${1:-$ROOT/evidence/B09_RTL_TO_GDS_REPRO_LOCAL}"
 OUT="$(realpath -m "$OUT")"
 B08_BASE="08190866f910add005b45c1755cf4adf3bb15761"
@@ -20,7 +23,7 @@ EXPECTED_FINAL="d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca
 
 mkdir -p "$OUT"
 test -n "$PDK_ROOT" || { echo "B09_ERROR=B09_PDK_ROOT_required"; exit 2; }
-git merge-base --is-ancestor "$B08_BASE" HEAD || { echo "B09_ERROR=B08_base_missing"; exit 3; }
+git merge-base --is-ancestor "$B08_BASE" "$ENTRY_HEAD" || { echo "B09_ERROR=B08_base_missing"; exit 3; }
 test -z "$(git status --porcelain --untracked-files=normal | grep -v '^?? evidence/' || true)" || {
   echo "B09_ERROR=dirty_checkout_at_entry"; git status --short; exit 4;
 }
@@ -36,7 +39,8 @@ case "$PDK_LINK" in *"$EXPECTED_PDK_REV"*) ;; *) echo "B09_ERROR=pdk_revision:$P
 
 {
   echo "UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "HEAD=$(git rev-parse HEAD)"
+  echo "HEAD=$ENTRY_HEAD"
+  echo "TREE=$ENTRY_TREE"
   echo "BRANCH=$(git branch --show-current)"
   echo "OS=$(. /etc/os-release; echo "$PRETTY_NAME")"
   echo "VERILATOR=$(verilator --version)"
@@ -65,8 +69,12 @@ B08_JOBS="$JOBS" \
 bash "$ROOT/scripts/run_b08_reference_routing_layout.sh" "$OUT/b08_replay" > "$OUT/b08_replay.log" 2>&1
 grep -q 'B08_REFERENCE_ROUTING_LAYOUT=PASS' "$OUT/b08_replay/result.txt"
 
-SHORT="$(git rev-parse --short=8 HEAD)"
-RUN="$ROOT/physical/b07/runs/b08_route_$SHORT"
+CURRENT_HEAD="$(git rev-parse HEAD)"
+[ "$CURRENT_HEAD" = "$ENTRY_HEAD" ] || {
+  echo "B09_ERROR=head_moved_during_replay:entry=$ENTRY_HEAD:current=$CURRENT_HEAD"
+  exit 9
+}
+RUN="$ROOT/physical/b07/runs/b08_route_$ENTRY_SHORT"
 PRESEAL="$RUN/20-klayout-streamout/gts25_p1_min_ref_chip_top.gds"
 SEALED="$RUN/b08_final/gts25_p1_min_ref_chip_top.sealed.gds"
 FINAL="$RUN/b08_final/gts25_p1_min_ref_chip_top.final.gds"
@@ -126,4 +134,9 @@ check_hash() {
   echo "B09_RTL_TO_GDS_REPRODUCIBILITY=PASS"
 } | tee "$OUT/result.txt"
 
+FINAL_HEAD="$(git rev-parse HEAD)"
+[ "$FINAL_HEAD" = "$ENTRY_HEAD" ] || {
+  echo "B09_ERROR=head_moved_before_evidence_freeze:entry=$ENTRY_HEAD:current=$FINAL_HEAD"
+  exit 10
+}
 find "$OUT" -type f ! -name evidence_sha256.txt -print0 | sort -z | xargs -0 sha256sum > "$OUT/evidence_sha256.txt"

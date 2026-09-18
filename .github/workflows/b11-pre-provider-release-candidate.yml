@@ -16,6 +16,10 @@ on:
       - '.github/workflows/b11-pre-provider-release-candidate.yml'
   workflow_dispatch:
 
+concurrency:
+  group: b11-preprovider-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
