@@ -1,6 +1,6 @@
 schema_version: "1.0"
 document_id: B11_PRE_PROVIDER_RELEASE_CANDIDATE_CONTRACT
-status: ACTIVE
+status: DONE
 program: GTS25-Mini-Secure-Plus-Lite
 batch: B11
 claim_class: pre_provider_reference_open_pdk_release_candidate
@@ -19,11 +19,23 @@ entry_gate:
 
 release_identity:
   candidate_name: GTS25-P1-MIN-LITE-PREPROVIDER-RC1
+  validated_release_head: 4baf4617e8209adf5f977a67f769a001b1e9edf0
   source_basis: exact_git_HEAD
   source_archive: deterministic_git_archive_tar
   hash: SHA-256
   tapeout_top: gts25_p1_min_serial_top
   normalized_reference_gds_sha256: d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca
+  exact_head_ci_run: 35337902829
+  exact_head_ci: PASS
+  exact_head_workflows:
+    b02: PASS
+    b05: PASS
+    b06: PASS
+    b07: PASS
+    b08: PASS
+    b09: PASS
+    b10: PASS
+    b11: PASS
 
 required_replays:
   - B09_RTL_TO_GDS_REPRODUCIBILITY
@@ -75,11 +87,14 @@ release_retention:
   github_actions_artifact: B11_PRE_PROVIDER_RELEASE_CANDIDATE
   artifact_upload_required_for_ci_pass: false
   artifact_upload_policy: BEST_EFFORT_NON_GATING_IF_ACCOUNT_STORAGE_QUOTA_BLOCKS_UPLOAD
+  artifact_upload_outcome: QUOTA_BLOCKED_NON_GATING
+  exact_head_ci_run: 35337902829
   durable_gate_evidence:
     - github_actions_job_log
     - github_actions_job_summary
     - exact_git_source_commit
     - deterministic_regeneration
+    - release_candidate_manifest.json
     - release_sha256.txt
 
 claim_boundaries:
