@@ -77,6 +77,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          chmod +x scripts/run_b09_rtl_to_gds_reproducibility.sh scripts/gds_normalized_hash.py
           b09="${RUNNER_TEMP}/B11_INPUT_B09"
           scripts/run_b09_rtl_to_gds_reproducibility.sh "$b09"
           grep -qx 'B09_RTL_TO_GDS_REPRODUCIBILITY=PASS' "$b09/result.txt"

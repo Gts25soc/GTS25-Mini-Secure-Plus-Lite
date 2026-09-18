@@ -112,6 +112,7 @@ if OUT.exists():
 (OUT / "source").mkdir(parents=True)
 (OUT / "gds").mkdir()
 (OUT / "evidence" / "b09").mkdir(parents=True)
+(OUT / "evidence" / "b09" / "b08_replay").mkdir(parents=True)
 (OUT / "evidence" / "b10").mkdir(parents=True)
 
 archive = run("git", "archive", "--format=tar", head, text=False)
@@ -140,6 +141,20 @@ for name in [
     src = B09 / name
     if src.exists():
         shutil.copy2(src, OUT / "evidence" / "b09" / name)
+
+b08_evidence_names = [
+    "result.txt", "route_metrics_summary.json", "density.json", "klayout_drc.json",
+    "antenna.json", "magic_drc_classification.json", "magic_overlap_classification.json",
+    "postroute_timing_summary.rpt", "netgen_lvs.log",
+]
+for name in b08_evidence_names:
+    src = B09 / "b08_replay" / name
+    require(src.is_file() and src.stat().st_size > 0, f"missing_b08_evidence:{name}")
+    shutil.copy2(src, OUT / "evidence" / "b09" / "b08_replay" / name)
+require(
+    "B08_REFERENCE_ROUTING_LAYOUT=PASS" in (B09 / "b08_replay" / "result.txt").read_text(),
+    "B08_reference_layout_not_PASS",
+)
 
 for name in [
     "result.txt", "source_snapshot.json", "b09_entry_gate.json", "provenance_manifest.json",
@@ -283,6 +298,11 @@ for rel in [
     "gds/gts25_p1_min_ref_chip_top.gds", "gds/gts25_p1_min_ref_chip_top.sealed.gds",
     "gds/gts25_p1_min_ref_chip_top.final.gds", "evidence/b09/result.txt",
     "evidence/b09/gds_identity.txt", "evidence/b09/reference_report_sha256.txt",
+    "evidence/b09/b08_replay/result.txt", "evidence/b09/b08_replay/route_metrics_summary.json",
+    "evidence/b09/b08_replay/density.json", "evidence/b09/b08_replay/klayout_drc.json",
+    "evidence/b09/b08_replay/antenna.json", "evidence/b09/b08_replay/magic_drc_classification.json",
+    "evidence/b09/b08_replay/magic_overlap_classification.json",
+    "evidence/b09/b08_replay/postroute_timing_summary.rpt",
     "evidence/b10/bom.cdx.json", "evidence/b10/provenance_manifest.json",
     "evidence/b10/license_inventory.json", "evidence/b10/source_snapshot.json",
     "evidence/b10/evidence_sha256.txt",

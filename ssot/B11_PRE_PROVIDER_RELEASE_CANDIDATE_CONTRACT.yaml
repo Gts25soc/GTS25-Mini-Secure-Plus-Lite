@@ -41,6 +41,14 @@ required_package:
   - evidence/b09/result.txt
   - evidence/b09/gds_identity.txt
   - evidence/b09/reference_report_sha256.txt
+  - evidence/b09/b08_replay/result.txt
+  - evidence/b09/b08_replay/route_metrics_summary.json
+  - evidence/b09/b08_replay/density.json
+  - evidence/b09/b08_replay/klayout_drc.json
+  - evidence/b09/b08_replay/antenna.json
+  - evidence/b09/b08_replay/magic_drc_classification.json
+  - evidence/b09/b08_replay/magic_overlap_classification.json
+  - evidence/b09/b08_replay/postroute_timing_summary.rpt
   - evidence/b10/bom.cdx.json
   - evidence/b10/provenance_manifest.json
   - evidence/b10/license_inventory.json
