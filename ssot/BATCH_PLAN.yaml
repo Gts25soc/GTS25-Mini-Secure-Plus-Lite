@@ -129,10 +129,15 @@ batches:
       magic_extraction_mode: DEF_LEF_GENERATED_NO_OBS_VIEWS
       magic_extraction_lvs: UNIQUE_MATCH
       magic_core_intersections: 0
+      commit: 08190866f910add005b45c1755cf4adf3bb15761
+      ci_run: 35224501022
+      ci_event: pull_request
+      ci: PASS
+      artifact_retention: QUOTA_BLOCKED_NON_GATING
     exit: "Routed reference layout and available open-PDK physical checks are reproducible with violations closed or explicitly bounded."
   - id: B09
     name: RTL_TO_GDS_REPRODUCIBILITY
-    status: PENDING
+    status: ACTIVE
     objective: "Replay the frozen RTL-to-GDS reference flow from a clean environment with pinned tools and collateral."
     exit: "Clean replay reproduces the release artifacts, reports and identities."
   - id: B10
