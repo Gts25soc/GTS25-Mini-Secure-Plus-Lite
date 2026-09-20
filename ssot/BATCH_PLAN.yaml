@@ -207,8 +207,11 @@ batches:
       preparation: DONE
       binding_actions_authorized: false
       preferred_zero_cash_route: CHIPIN_DLI_SPONSORED
+      preferred_zero_cash_outreach: SENT_2026_09_20
       parallel_private_ip_rfq: IHP_PRIVATE_LOW_COST_MPW
+      parallel_private_ip_outreach: SENT_2026_09_20
       commercial_fallback: CHIPFOUNDRY_CHIPIGNITE
+      commercial_fallback_outreach: PREPARED_NOT_SENT
       proprietary_tiny_tapeout: BLOCKED_BY_IP_POLICY
       contract: ssot/B12_PROVIDER_LEGAL_COMMERCIAL_GATE.yaml
       approval_packet: docs/release/B12_PROVIDER_GATE_APPROVAL_PACKET.md
