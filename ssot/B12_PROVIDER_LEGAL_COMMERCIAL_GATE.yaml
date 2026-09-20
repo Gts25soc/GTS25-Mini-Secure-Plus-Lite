@@ -151,6 +151,36 @@ safe_actions_before_approval:
   - maintain_B11_release_frozen
   - prepare_B13_checklist
 
+outreach_execution:
+  approved_scope: NON_BINDING_RFQ_AND_INFORMATION_REQUEST_ONLY
+  approved_by_user: true
+  sender: praveen@gts25.com
+  proprietary_rtl_or_gds_disclosed: false
+  attachments_sent: false
+  chipin_dli:
+    status: SENT
+    sent_utc: "2026-09-20T12:52:10Z"
+    sent_folder_uid: 354
+    to:
+      - chipin@cdac.in
+    cc:
+      - support.c2s@meity.gov.in
+      - support.chips-dli@cdac.in
+      - pmudli@cdac.in
+    subject: "Request for MPW / Foundry Support Path for TSCI Proprietary Proof ASIC"
+  ihp_private_ip_mpw:
+    status: SENT
+    sent_utc: "2026-09-20T12:52:12Z"
+    sent_folder_uid: 355
+    to:
+      - scholz@ihp-microelectronics.com
+    cc:
+      - ihp@ihp-microelectronics.com
+    subject: "RFQ - Private-IP SG13G2 MPW for GTS25-P1-MIN Lite Proof ASIC"
+  chipfoundry_fallback:
+    status: PREPARED_NOT_SENT
+    reason: "Fallback retained until primary sponsored/private-IHP responses are evaluated or user separately directs sending."
+
 exit_requires:
   - selected_provider_route
   - signed_or_authorized_NDA_and_licence_terms
