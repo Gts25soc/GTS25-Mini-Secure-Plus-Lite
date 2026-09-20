@@ -1,0 +1,110 @@
+schema_version: "1.0"
+document_id: B13_FINAL_PRODUCTION_TAPEOUT_PREPARATION
+status: BLOCKED_BY_B12_HUMAN_GATE
+program: GTS25-Mini-Secure-Plus-Lite
+batch: B13
+execution_authorized: false
+tapeout_submission_authorized: false
+
+entry_gate:
+  batch: B12
+  required_status: DONE
+  required_before_execution:
+    - selected_provider_route
+    - accepted_NDA_and_PDK_licence_by_authorized_human
+    - authorized_production_or_restricted_PDK_access
+    - exact_PDK_revision
+    - provider_signoff_rule_versions
+    - written_quote_and_slot
+    - payment_or_sponsorship_authority
+    - named_final_submitter
+
+current_reference_baseline:
+  b11_validated_release_head: 4baf4617e8209adf5f977a67f769a001b1e9edf0
+  b11_ci_run: 35337902829
+  b11_result: B11_PRE_PROVIDER_RELEASE_CANDIDATE=PASS
+  tapeout_top: gts25_p1_min_serial_top
+  reference_pdk: ihp-sg13g2-open
+  reference_final_normalized_gds_sha256: d97b3fae8e44dd8f32cd71733e7ab7fecab810e5f873cdb943886b44c358aeca
+  reference_drc_errors: 0
+  reference_antenna_errors: 0
+  reference_density_errors: 0
+  reference_lvs: UNIQUE_MATCH
+  claim: REFERENCE_OPEN_PDK_ONLY
+
+provider_inputs_required:
+  identity_and_legal:
+    - provider_name
+    - provider_legal_entity
+    - NDA_reference
+    - PDK_licence_reference
+    - IP_ownership_terms_reference
+  process:
+    - foundry
+    - process_name
+    - process_node
+    - PDK_name
+    - PDK_revision
+    - PDK_hash_or_provider_release_id
+  signoff:
+    - DRC_deck_version
+    - LVS_deck_version
+    - ERC_deck_version
+    - antenna_deck_version
+    - density_deck_version
+    - extraction_deck_version
+    - approved_tool_versions
+  integration:
+    - standard_cell_library
+    - IO_pad_library
+    - ESD_requirements
+    - sealring_requirements
+    - power_grid_rules
+    - layer_map
+    - streamout_format
+    - package_or_bare_die_submission_requirements
+    - bonding_table_requirements
+  schedule_and_commercial:
+    - slot_or_shuttle_id
+    - initial_submission_deadline
+    - final_GDS_or_OASIS_deadline
+    - package_data_deadline
+    - quote_reference
+    - payment_or_sponsorship_authorization_reference
+
+production_execution_sequence:
+  - freeze_provider_input_manifest
+  - perform_reference_to_provider_gap_analysis
+  - migrate_cells_IO_pads_power_and_floorplan_as_required
+  - rerun_functional_regression
+  - rerun_synthesis_and_provider_corner_STA
+  - rerun_floorplan_place_CTS_route
+  - run_provider_DRC
+  - run_provider_LVS
+  - run_provider_ERC
+  - run_provider_antenna
+  - run_provider_density
+  - run_extraction_and_postroute_timing
+  - resolve_all_blocking_violations
+  - freeze_final_submission_database
+  - generate_submission_hash_manifest
+  - human_final_tapeout_authorization
+  - submit_to_provider
+  - record_provider_acceptance_or_reference
+
+hard_stops:
+  - "No production run may start from an unlicensed or unapproved PDK."
+  - "No final submission may be made without explicit human tapeout authorization."
+  - "Reference B11 clean results must not be represented as provider production signoff."
+  - "Do not store restricted PDK contents, secrets, credentials or legal documents in Git."
+  - "Do not alter frozen proprietary RTL solely to satisfy a provider constraint without change control and regression."
+
+exit:
+  required:
+    - provider_required_signoff_PASS
+    - final_GDS_or_OASIS_hash_frozen
+    - all_submission_metadata_complete
+    - human_tapeout_authorization_recorded
+    - submission_sent
+    - provider_acceptance_reference_recorded
+  final_claim: TAPEOUT_ACCEPTED
