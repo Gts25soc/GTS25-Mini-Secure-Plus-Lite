@@ -218,8 +218,17 @@ batches:
     exit: "Authorized provider collateral and commercial/legal permission to perform final production checks are available."
   - id: B13
     name: FINAL_PRODUCTION_TAPEOUT_GATE
-    status: PENDING_HUMAN_GATE
+    status: PREPARED_BLOCKED_BY_B12
     objective: "Rerun provider-required production checks, freeze final GDS/OASIS, obtain company authorization and submit to the provider/foundry."
+    progress:
+      preparation: DONE
+      execution_authorized: false
+      provider_selected: false
+      production_pdk_authorized: false
+      tapeout_submission_authorized: false
+      contract: ssot/B13_FINAL_PRODUCTION_TAPEOUT_PREPARATION.yaml
+      migration_gap_template: ssot/B13_PROVIDER_MIGRATION_GAP_TEMPLATE.yaml
+      checklist: docs/release/B13_PRODUCTION_MIGRATION_AND_TAPEOUT_CHECKLIST.md
     exit: "Final submission is explicitly authorized and sent; provider reference/acceptance state is recorded."
 
 human_gate_rule: "B01-B11 are engineering execution. NDA/licence, restricted provider/production-PDK access, commercial commitment/payment and final tapeout authorization/submission are confined to B12-B13."
