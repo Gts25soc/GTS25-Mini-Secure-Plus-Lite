@@ -172,6 +172,13 @@ outreach_execution:
     status: SENT
     sent_utc: "2026-09-20T12:52:12Z"
     sent_folder_uid: 355
+    ihp_auto_reply:
+      received_utc: "2026-09-20T12:52:20Z"
+      inbox_uid: 572
+      contact: scholz@ihp-microelectronics.com
+      state: OUT_OF_OFFICE
+      no_email_access_until: "2026-09-29"
+      action: WAIT_FOR_RETURN_OR_GENERAL_IHP_RESPONSE
     to:
       - scholz@ihp-microelectronics.com
     cc:
@@ -194,3 +201,16 @@ next_gate:
   batch: B13
   status: BLOCKED_UNTIL_B12_EXIT
   objective: provider_required_production_checks_and_authorized_submission
+
+
+time_sensitive_external_windows:
+  chipin_time_sensitive_window:
+    shuttle: MPW_SHUTTLE_IX_SCL_180NM
+    public_scope: PARTICIPATING_INSTITUTIONS_UNDER_C2S
+    request_silicon_number_deadline: "2026-09-24"
+    initial_design_deadline: "2026-10-31"
+    final_fab_ready_gds_deadline: "2026-11-16"
+    package_gds_bonding_table_deadline: "2026-11-18"
+    planned_fabrication: "2027-01"
+    tsi_status: ELIGIBILITY_NOT_YET_CONFIRMED
+    rule: "Do not claim or reserve a Shuttle IX slot until ChipIN confirms TSCI eligibility/participation route."
