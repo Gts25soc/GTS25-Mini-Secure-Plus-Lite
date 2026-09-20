@@ -118,3 +118,19 @@ exit_requires:
   - Silicon_Number_request_completed_without_guessing_codes
   - current_SCL_PDK_onboarding_path_received
   - metal_stack_and_package_options_confirmed
+
+
+outreach_evidence:
+  sent_utc: "2026-09-20T13:22:48Z"
+  sender: praveen@gts25.com
+  sent_folder_uid: 356
+  to:
+    - chipin@cdac.in
+  cc:
+    - venkatark@cdac.in
+    - viviand@cdac.in
+    - support.c2s@meity.gov.in
+  subject: "URGENT: Shuttle-IX SCL 180nm Silicon Number & PDK Onboarding Request - TSCI GTS25-P1-MIN Lite"
+  attachments_sent: false
+  proprietary_rtl_or_gds_disclosed: false
+  response_status: WAITING_FOR_CHIPIN
