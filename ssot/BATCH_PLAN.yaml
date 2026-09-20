@@ -201,8 +201,20 @@ batches:
     exit: "Reference RTL-to-GDS evidence package is frozen and reproducible; no claim of production/foundry signoff is made."
   - id: B12
     name: PROVIDER_LEGAL_COMMERCIAL_GATE
-    status: PENDING_HUMAN_GATE
+    status: WAITING_HUMAN_APPROVAL
     objective: "Complete NDA/licence acceptance, restricted production PDK/account access, quotation/slot, contracts, signatures and required payment."
+    progress:
+      preparation: DONE
+      binding_actions_authorized: false
+      preferred_zero_cash_route: CHIPIN_DLI_SPONSORED
+      preferred_zero_cash_outreach: SENT_2026_09_20
+      parallel_private_ip_rfq: IHP_PRIVATE_LOW_COST_MPW
+      parallel_private_ip_outreach: SENT_2026_09_20
+      commercial_fallback: CHIPFOUNDRY_CHIPIGNITE
+      commercial_fallback_outreach: PREPARED_NOT_SENT
+      proprietary_tiny_tapeout: BLOCKED_BY_IP_POLICY
+      contract: ssot/B12_PROVIDER_LEGAL_COMMERCIAL_GATE.yaml
+      approval_packet: docs/release/B12_PROVIDER_GATE_APPROVAL_PACKET.md
     exit: "Authorized provider collateral and commercial/legal permission to perform final production checks are available."
   - id: B13
     name: FINAL_PRODUCTION_TAPEOUT_GATE
