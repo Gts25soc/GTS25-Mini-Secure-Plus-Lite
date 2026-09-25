@@ -1,6 +1,7 @@
 schema_version: "1.0"
 document_id: B13_FINAL_PRODUCTION_TAPEOUT_PREPARATION
 status: BLOCKED_BY_B12_HUMAN_GATE
+as_of_date: "2026-09-25"
 program: GTS25-Mini-Secure-Plus-Lite
 batch: B13
 execution_authorized: false
@@ -18,6 +19,17 @@ entry_gate:
     - written_quote_and_slot
     - payment_or_sponsorship_authority
     - named_final_submitter
+
+provider_route_reconciliation:
+  b12a_scl180_lineage_included: true
+  chipin_shuttle_ix_silicon_number_deadline: "2026-09-24"
+  chipin_deadline_state: PASSED
+  chipin_slot_confirmed: false
+  chipin_silicon_number_verified: false
+  ihp_private_rfq_sent: true
+  ihp_response_state: WAITING_PROVIDER_RESPONSE
+  provider_selected: false
+  note: "B12A preparation is now in the B13 lineage, but it does not satisfy the B12 human/legal/commercial entry gate."
 
 current_reference_baseline:
   b11_validated_release_head: 4baf4617e8209adf5f977a67f769a001b1e9edf0
