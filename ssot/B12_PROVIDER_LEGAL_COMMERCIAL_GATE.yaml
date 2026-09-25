@@ -1,6 +1,7 @@
 schema_version: "1.0"
 document_id: B12_PROVIDER_LEGAL_COMMERCIAL_GATE
 status: WAITING_HUMAN_APPROVAL
+as_of_date: "2026-09-25"
 governance:
   pr_state: DRAFT_WAITING_HUMAN_APPROVAL
   binding_actions_authorized: false
@@ -208,6 +209,11 @@ time_sensitive_external_windows:
     shuttle: MPW_SHUTTLE_IX_SCL_180NM
     public_scope: PARTICIPATING_INSTITUTIONS_UNDER_C2S
     request_silicon_number_deadline: "2026-09-24"
+    request_silicon_number_deadline_state: PASSED
+    outreach_sent_before_deadline: true
+    formal_silicon_number_form_submission_evidenced: false
+    provider_acceptance_or_silicon_number_verified: false
+    interpretation: "Outreach was sent on 2026-09-20, but the repo does not evidence submission of the required completed Silicon Number form. Do not claim a Shuttle-IX slot; await ChipIN response/exception or a later route."
     initial_design_deadline: "2026-10-31"
     final_fab_ready_gds_deadline: "2026-11-16"
     package_gds_bonding_table_deadline: "2026-11-18"

@@ -1,0 +1,147 @@
+schema_version: "1.0"
+document_id: B12A_SCL180_SHUTTLE_IX_ONBOARDING
+status: AT_RISK_DEADLINE_PASSED_WAITING_CHIPIN
+as_of_date: "2026-09-25"
+program: GTS25-Mini-Secure-Plus-Lite
+route: CHIPIN_SCL_180NM_MPW_SHUTTLE_IX
+binding_commitment_authorized: false
+payment_authorized: false
+licence_acceptance_authorized: false
+tapeout_submission_authorized: false
+
+objective: >-
+  Obtain Shuttle-IX Silicon Number, current SCL 180nm PDK/onboarding collateral,
+  process/metal/package codes and submission attachments needed to migrate the
+  frozen B11 P1-MIN design to the authorized SCL production flow.
+
+official_timeline:
+  announcement: "2026-09-16"
+  silicon_number_request_deadline: "2026-09-24"
+  silicon_number_request_deadline_state: PASSED
+  silicon_number_expected: "2026-10-05"
+  initial_design_submission: "2026-10-31"
+  chipin_verification_report: "2026-11-05"
+  final_fab_ready_gds: "2026-11-16"
+  package_gds_and_bonding_table: "2026-11-18"
+  chipin_submission_to_scl: "2026-11-30"
+  fabrication: "2027-01"
+  packaged_design_expected_by: "2027-09-30"
+
+official_route_scope:
+  foundry: SCL_MOHALI
+  node: 180nm
+  program: C2S_CHIPIN
+  shuttle: IX
+  participation: C2S_PARTICIPATING_INSTITUTIONS
+  accepted_database: GDSII
+  communication:
+    to: chipin@cdac.in
+    cc:
+      - venkatark@cdac.in
+      - viviand@cdac.in
+      - support.c2s@meity.gov.in
+
+tapeout_requirements_known:
+  silicon_number_with_PCI: REQUIRED
+  seal_ring: REQUIRED
+  seal_ring_ground_connection: REQUIRED
+  dummy_fill: REQUIRED
+  drc_with_dummy_fill_clean: REQUIRED
+  antenna_with_dummy_fill_clean: REQUIRED
+  layout_grid_um: 0.005
+  pads_connected_to_top_metal: REQUIRED
+  final_chip_origin: "(0,0)"
+  process_information_sheet: REQUIRED
+  final_drc_reports: REQUIRED
+  density_logs: REQUIRED
+  antenna_report: REQUIRED
+  legal_devices_report: REQUIRED
+  streamout_logs: REQUIRED
+  third_party_ip_list: REQUIRED_IF_ANY
+  scl_ip_list: REQUIRED_IF_ANY
+  legal_layers_excel: REQUIRED
+  silicon_number_coordinate: REQUIRED
+
+current_verified_state:
+  outreach_sent_before_deadline: true
+  outreach_had_attachments: false
+  completed_silicon_number_form_submission_evidenced: false
+  chipin_response_verified: false
+  silicon_number_verified: false
+  shuttle_ix_slot_confirmed: false
+  route_interpretation: "Deadline has passed. Because a completed Silicon Number form submission is not evidenced, keep Shuttle-IX as conditional/at-risk and do not claim participation or slot acceptance."
+
+tsi_status:
+  company_name_on_chipin_supported_list: "Techno Support Core Innovation Pvt. Ltd."
+  state: Karnataka
+  category: Startup_MSME
+  shuttle_ix_PI_eligibility: CONFIRMATION_REQUESTED
+  note: "Presence on the supported EDA-tools list does not by itself prove Shuttle-IX PI acceptance."
+
+frozen_design:
+  canonical_b11_head: 4baf4617e8209adf5f977a67f769a001b1e9edf0
+  top: gts25_p1_min_serial_top
+  functional_io:
+    inputs:
+      - serial_clock_i
+      - reset_n_i
+      - chip_select_n_i
+      - serial_data_i
+    outputs:
+      - serial_data_o
+      - alert_o
+    functional_signal_count: 6
+  reference_process: IHP_SG13G2_OPEN_REFERENCE
+  reference_die_um: 1000x1000
+  reference_claim: ENGINEERING_REFERENCE_ONLY
+
+provisional_scl_targets_not_yet_authorized:
+  core_voltage: TBD_FROM_SCL_PDK
+  io_voltage: TBD_FROM_SCL_PDK
+  metal_stack: TBD_4M_OR_6M
+  die_size: TBD_FROM_CURRENT_SHUTTLE_IX_PACKAGE_TABLE
+  package: TBD
+  total_pad_count: TBD_AFTER_POWER_GROUND_ESD_PAD_RING
+  note: "Do not freeze these values from historic shuttle guidance; use current Shuttle-IX attachments/provider confirmation."
+
+attachments_required_from_chipin:
+  - Silicon_Number_Generation_Form
+  - Silicon_Numbering_Table
+  - Design_Tapeout_Submission_Form
+  - Process_Information_Sheet
+  - Package_GDS_Generation_Flow
+  - Guidelines_for_Die_Information_Exchange_and_Packaging
+  - current_SCL_180nm_PDK_access_instructions
+  - current_4M_6M_process_selection_guidance
+
+next_safe_actions:
+  - retrieve_and_record_any_ChipIN_response_from_the_authorized_sender_mailbox
+  - if_no_response_prepare_non_binding_status_followup_or_exception_request_for_human_send
+  - request_current_SCL_180nm_PDK_and_technology_onboarding_path_only_if_eligibility_is_confirmed
+  - keep_SCL_migration_plan_preparatory_until_provider_inputs_are_authorized
+  - keep_IHP_private_route_and_other_non_binding_fallbacks_open
+  - do_not_send_proprietary_RTL_or_GDS_before_confidentiality_and_PDK_terms_are_authorized
+
+exit_requires:
+  - TSCI_Shuttle_IX_participation_confirmed
+  - current_Silicon_Number_form_received
+  - Silicon_Numbering_Table_received
+  - Silicon_Number_request_completed_without_guessing_codes
+  - current_SCL_PDK_onboarding_path_received
+  - metal_stack_and_package_options_confirmed
+
+
+outreach_evidence:
+  sent_utc: "2026-09-20T13:22:48Z"
+  sender: praveen@gts25.com
+  sent_folder_uid: 356
+  to:
+    - chipin@cdac.in
+  cc:
+    - venkatark@cdac.in
+    - viviand@cdac.in
+    - support.c2s@meity.gov.in
+  subject: "URGENT: Shuttle-IX SCL 180nm Silicon Number & PDK Onboarding Request - TSCI GTS25-P1-MIN Lite"
+  attachments_sent: false
+  proprietary_rtl_or_gds_disclosed: false
+  response_status: WAITING_FOR_CHIPIN

@@ -1,7 +1,7 @@
 schema_version: "1.0"
 document_id: TAPEOUT_ROUTE_DECISION
 status: ACTIVE
-as_of_date: "2026-09-16"
+as_of_date: "2026-09-25"
 
 founder_constraint:
   immediate_target: TAPEOUT_ONLY
@@ -12,12 +12,12 @@ current_route_ranking:
     route: CHIPIN_DLI_OR_DIRECT_SPONSOR
     track: ZERO_COMPANY_CASH
     reason: "Best match to founder zero-cash objective if EDA/PDK/MPW cost is directly covered before due."
-    blocker: "No written award/payment commitment yet; next applicable shuttle must be confirmed."
+    blocker: "Shuttle-IX Silicon Number request deadline was 2026-09-24. Outreach was sent before the deadline, but the repo does not evidence the required completed form submission or provider acceptance. Await ChipIN response/exception or a later eligible shuttle; no slot claim."
   - rank: 2
     route: IHP_PRIVATE_LOW_COST_MPW
     track: LEAST_COST_PRIVATE
     reason: "IHP publishes a private-IP path at a discount to standard MPW pricing; potentially much cheaper than bundled commercial shuttles for a very small die."
-    blocker: "Exact private price, minimum area, CMOS5L/SG13C eligibility and tape-in must be confirmed by written quote."
+    blocker: "Private-IP RFQ was sent 2026-09-20. Exact price, minimum area, process eligibility, signoff collateral and tape-in remain pending written response; recorded named contact is out until 2026-09-29."
   - rank: 3
     route: CHIPFOUNDRY_CHIPIGNITE_CI2612
     track: SCHEDULE_CONTROLLED_PRIVATE_FALLBACK
@@ -35,19 +35,18 @@ current_route_ranking:
     blocker: "Public 28nm area price is too high for the immediate proof-tapeout objective unless materially sponsored."
 
 decision_today:
-  selected_design_strategy: "Build one route-independent P1-MIN proprietary digital core now."
-  selected_zero_cash_strategy: "Apply/seek direct coverage through ChipIN/DLI/partner routes."
-  selected_paid_strategy: "Obtain IHP private-IP minimum-area quote; retain chipIgnite CI2612 as fallback."
+  selected_design_strategy: "Keep the B11-frozen route-independent P1-MIN proprietary digital core unchanged while provider inputs are unresolved."
+  selected_zero_cash_strategy: "Await ChipIN response/eligibility or exception after pre-deadline outreach; do not claim Shuttle-IX acceptance."
+  selected_paid_strategy: "Await IHP private-IP RFQ response; retain ChipFoundry/chipIgnite only as an uncommitted fallback requiring fresh schedule/price confirmation."
   not_selected: "Tiny Tapeout for proprietary P1 because publication is mandatory under its current terms."
   camera_and_stqc: DEFERRED
 
 next_engineering_gate:
-  name: P1_MIN_AREA_FIT
+  name: PROVIDER_ROUTE_INPUT_FREEZE
   pass_when:
-    - top_level_function_frozen
-    - all_stubs_removed_from_tapeout_top
-    - route_independent_synthesis_passes
-    - gate_count_known
-    - IO_count_known
-    - estimated_area_available_for_IHP_SKY130_GF180
-    - at_least_one_route_budget_or_sponsor_path_viable
+    - at_least_one_provider_route_is_confirmed_in_writing
+    - eligibility_or_quote_and_slot_terms_are_recorded
+    - exact_provider_process_and_PDK_onboarding_path_are_known
+    - confidentiality_and_licence_terms_are_authorized_by_human
+    - payment_or_sponsorship_authority_is_recorded
+    - provider_migration_gap_template_can_be_populated_without_guessing
