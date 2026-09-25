@@ -1,6 +1,7 @@
 schema_version: "1.0"
 document_id: B12A_SCL180_SHUTTLE_IX_ONBOARDING
-status: ACTIVE_NON_BINDING_ONBOARDING
+status: AT_RISK_DEADLINE_PASSED_WAITING_CHIPIN
+as_of_date: "2026-09-25"
 program: GTS25-Mini-Secure-Plus-Lite
 route: CHIPIN_SCL_180NM_MPW_SHUTTLE_IX
 binding_commitment_authorized: false
@@ -16,6 +17,7 @@ objective: >-
 official_timeline:
   announcement: "2026-09-16"
   silicon_number_request_deadline: "2026-09-24"
+  silicon_number_request_deadline_state: PASSED
   silicon_number_expected: "2026-10-05"
   initial_design_submission: "2026-10-31"
   chipin_verification_report: "2026-11-05"
@@ -59,6 +61,15 @@ tapeout_requirements_known:
   scl_ip_list: REQUIRED_IF_ANY
   legal_layers_excel: REQUIRED
   silicon_number_coordinate: REQUIRED
+
+current_verified_state:
+  outreach_sent_before_deadline: true
+  outreach_had_attachments: false
+  completed_silicon_number_form_submission_evidenced: false
+  chipin_response_verified: false
+  silicon_number_verified: false
+  shuttle_ix_slot_confirmed: false
+  route_interpretation: "Deadline has passed. Because a completed Silicon Number form submission is not evidenced, keep Shuttle-IX as conditional/at-risk and do not claim participation or slot acceptance."
 
 tsi_status:
   company_name_on_chipin_supported_list: "Techno Support Core Innovation Pvt. Ltd."
@@ -104,11 +115,11 @@ attachments_required_from_chipin:
   - current_4M_6M_process_selection_guidance
 
 next_safe_actions:
-  - request_latest_Shuttle_IX_forms_and_numbering_table
-  - request_confirmation_of_TSCI_PI_eligibility_for_Shuttle_IX
-  - request_SCL_180nm_PDK_and_technology_onboarding_path
-  - prepare_form_values_that_are_known_without_guessing_codes
-  - prepare_provider_migration_gap_analysis
+  - retrieve_and_record_any_ChipIN_response_from_the_authorized_sender_mailbox
+  - if_no_response_prepare_non_binding_status_followup_or_exception_request_for_human_send
+  - request_current_SCL_180nm_PDK_and_technology_onboarding_path_only_if_eligibility_is_confirmed
+  - keep_SCL_migration_plan_preparatory_until_provider_inputs_are_authorized
+  - keep_IHP_private_route_and_other_non_binding_fallbacks_open
   - do_not_send_proprietary_RTL_or_GDS_before_confidentiality_and_PDK_terms_are_authorized
 
 exit_requires:

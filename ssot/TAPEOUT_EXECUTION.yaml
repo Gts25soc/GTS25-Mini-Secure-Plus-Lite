@@ -1,8 +1,8 @@
 schema_version: "1.0"
 document_id: TAPEOUT_EXECUTION
 status: ACTIVE
-as_of_date: "2026-09-16"
-current_stage: STAGE_2_TAPEOUT_ROUTE_AND_AREA_FIT
+as_of_date: "2026-09-25"
+current_stage: STAGE_3_PROVIDER_GATE_AND_MIGRATION_PREPARATION
 objective: "Reach an accepted GTS25-P1 tapeout with the smallest practical proprietary digital design and the least possible company cash."
 
 immediate_actions:
@@ -11,7 +11,8 @@ immediate_actions:
     status: DONE
   - id: T2-002
     action: "Inventory reusable non-stub GTS25 RTL suitable for a small digital proof ASIC"
-    status: ACTIVE
+    status: DONE
+    evidence: "B02 froze the five-source P1-MIN dependency closure and B11 froze the reproducible release candidate."
     candidate_files:
       - rtl/gts25/gts25_axi_burst_check.sv
       - rtl/gts25/gts25_axi_burst_guard.sv
@@ -26,7 +27,9 @@ immediate_actions:
       - NVDLA_full_core
   - id: T2-003
     action: "Define P1-MIN top as a pure-digital, self-testable security/policy/evidence block"
-    status: NEXT
+    status: DONE
+    selected_top: gts25_p1_min_serial_top
+    evidence: "B02-B04 define and verify the route-independent serial proof top."
     constraints:
       - no_DDR
       - no_MIPI
@@ -37,25 +40,40 @@ immediate_actions:
       - simple_serial_or_small_parallel_IO
   - id: T2-004
     action: "Build route-independent synthesizable P1-MIN RTL and deterministic testbench"
-    status: PENDING
+    status: DONE
+    evidence: "B03-B04 verification closure plus B05 synthesis PASS."
   - id: T2-005
     action: "Run open-PDK area-fit experiments for IHP/SKY130/GF180-compatible flows"
-    status: PENDING
+    status: DONE_IHP_REFERENCE_ONLY
+    evidence: "B05-B11 provide the completed IHP SG13G2 open/reference synthesis-to-GDS area/physical evidence. No SKY130/GF180 production claim is made."
   - id: T2-006
     action: "Request written zero-cash eligibility/coverage from ChipIN/DLI/partner routes"
-    status: PENDING_HUMAN_SUBMISSION
+    status: SENT_WAITING_PROVIDER_RESPONSE
+    evidence: "Non-binding outreach sent 2026-09-20. Shuttle-IX Silicon Number deadline 2026-09-24 has passed; no provider acceptance or completed-form submission is evidenced in Git."
   - id: T2-007
     action: "Request IHP private-IP MPW quote for minimum practical die area"
-    status: PENDING_HUMAN_SUBMISSION
+    status: SENT_WAITING_PROVIDER_RESPONSE
+    evidence: "Non-binding RFQ sent 2026-09-20; recorded auto-reply says the named contact has no email access until 2026-09-29."
   - id: T2-008
-    action: "Keep chipIgnite CI2612 quote as private schedule fallback"
-    status: PENDING_HUMAN_SUBMISSION
+    action: "Keep chipIgnite commercial route as private schedule fallback"
+    status: PREPARED_NOT_SENT
+    evidence: "B12 fallback RFQ draft exists; no send/payment/reservation is authorized by this reconciliation."
   - id: T2-009
     action: "Select route only after area, IP-visibility, payment timing and tapeout date are known"
-    status: PENDING
+    status: BLOCKED_PROVIDER_RESPONSE_AND_HUMAN_DECISION
   - id: T2-010
     action: "Complete route-specific physical design, signoff and final tapeout release"
-    status: PENDING
+    status: BLOCKED_BY_B12_HUMAN_GATE
+
+current_gate_truth:
+  b01_through_b11_engineering: DONE
+  b12_provider_legal_commercial: WAITING_HUMAN_APPROVAL
+  b12a_chipin_scl180: AT_RISK_DEADLINE_PASSED_WAITING_CHIPIN
+  b13_production_execution: BLOCKED_BY_B12_HUMAN_GATE
+  production_pdk_authorized: false
+  provider_selected: false
+  payment_authorized: false
+  tapeout_submission_authorized: false
 
 p1_min_required_functionality:
   - authenticated_or_policy_checked_command_admission
